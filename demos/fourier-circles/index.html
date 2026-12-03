@@ -132,6 +132,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 .seg button.on { background: var(--fg); color: var(--bg); }
 .slider { display: flex; align-items: center; gap: 8px; min-width: 220px; }
 .slider output { font: 12px var(--mono); min-width: 3ch; color: var(--fg); }
+.slider label { white-space: nowrap; }
 .fig.knobs { flex-direction: row; gap: 22px; }
 .figmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .knobpanel { width: 290px; flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
@@ -310,31 +311,6 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
     </div>
   </section>
 
-  <section class="scrolly" data-sec="unspin">
-    <div class="fig">
-      <canvas id="cvUnspin" aria-label="The path spun backwards at speed k, with its center of mass marked"></canvas>
-      <div class="figbar">
-        <span>k =</span>
-        <div class="seg" id="kChips"><button data-k="-2">−2</button><button data-k="-1">−1</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button></div>
-        <span class="figcap" id="capUnspin"></span>
-      </div>
-    </div>
-    <div class="steps">
-      <div class="stp">
-        <h2>Where the coefficients come from</h2>
-        $$x[n] = \sum_{k=-N/2}^{N/2-1} X[k]\,e^{i\omega_0 k n}$$
-        $$X[k] = \frac{1}{N}\sum_{n=0}^{N-1} x[n]\,e^{-i\omega_0 k n}$$
-        <p>The second equation has a picture.</p>
-      </div>
-      <div class="stp">
-        <p>Multiplying sample $n$ by $e^{-i\omega_0 k n}$ rotates it back by $k\omega_0 n$, spinning the whole path backwards at speed $k$.</p>
-      </div>
-      <div class="stp">
-        <p>Term $k$ now stands still while every other term averages to zero, so the center of mass of the cloud is exactly $X[k]$. Try other values of $k$.</p>
-      </div>
-    </div>
-  </section>
-
   <section class="scrolly" data-sec="circles">
     <div class="fig knobs">
       <div class="figmain">
@@ -361,7 +337,9 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
     <div class="steps">
       <div class="stp">
         <h2>One circle per term</h2>
-        <p>Each term $X[k]\,e^{i\omega_0 k n}$ is the basis vector $\psi_k$, looping $k$ times per period, scaled by $|X[k]|$ and rotated by $\angle X[k]$. On its own, it draws a circle.</p>
+        <p>The DTFS writes the path as a sum of terms,</p>
+        $$x[n] = \sum_{k=-N/2}^{N/2-1} X[k]\,e^{i\omega_0 k n}.$$
+        <p>Each term is the basis vector $\psi_k$, looping $k$ times per period, scaled by $|X[k]|$ and rotated by $\angle X[k]$. On its own, it draws a circle.</p>
       </div>
       <div class="stp">
         <p>These are the nine slowest terms of this shape. Each knob sets one coefficient and changes only its own circle.</p>
@@ -395,11 +373,91 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
         <p>In the spectrum, the corners live in the long tail of small terms at large $|k|$.</p>
       </div>
       <div class="stp">
-        <p>With all $N$ terms the tip hits every sample exactly. Try a star or a word in the <a href="#demo">demo</a>.</p>
+        <p>With all $N$ terms the tip hits every sample exactly.</p>
       </div>
     </div>
   </section>
-  <div class="outro"></div>
+  <section class="scrolly" data-sec="props">
+    <div class="fig">
+      <canvas id="cvProps" aria-label="The shape and its circles on the left, one dial per coefficient on the right"></canvas>
+      <div class="figbar">
+        <div class="seg" id="segProps"><button data-m="move">move</button><button data-m="rotate">rotate + scale</button><button data-m="start">start point</button><button data-m="reverse">reverse</button></div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>Moving the shape, moving the coefficients</h2>
+        <p>Simple changes to the shape are simple changes to its coefficients. Each dial on the right is one $X[k]$; the faint arrow marks where it started.</p>
+      </div>
+      <div class="stp">
+        <p>Sliding the shape adds the same number to every sample, so only $X[0]$ moves. None of the circles notice.</p>
+      </div>
+      <div class="stp">
+        <p>Rotating by $\theta$ and scaling by $s$ multiplies every sample by $s\,e^{i\theta}$, so every coefficient turns and stretches together.</p>
+      </div>
+      <div class="stp">
+        <p>Starting the walk $m$ samples later is a time shift: $x[n+m]$ has coefficients $e^{i\omega_0 k m}X[k]$. Each dial turns in proportion to its $k$.</p>
+      </div>
+      <div class="stp">
+        <p>Walking the other way, $x[-n]$, swaps $X[k]$ with $X[-k]$, so every circle spins the opposite way.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="sym">
+    <div class="fig">
+      <canvas id="cvSym" aria-label="A symmetric star and its circles beside its spectrum"></canvas>
+      <div class="figbar">
+        <div class="slider"><label for="symM">symmetry m</label><input type="range" id="symM" min="2" max="8" value="5"><output id="symMout">5</output></div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>Symmetry leaves gaps</h2>
+        <p>This star looks the same after a turn of $2\pi/m$, and so does starting the walk $N/m$ samples later:</p>
+        $$x[n + N/m] = e^{i2\pi/m}\,x[n].$$
+      </div>
+      <div class="stp">
+        <p>The time-shift property turns that into $e^{i2\pi k/m}X[k] = e^{i2\pi/m}X[k]$, so $X[k] = 0$ unless $k \equiv 1 \pmod m$. Only every $m$-th circle exists.</p>
+      </div>
+      <div class="stp">
+        <p>Change $m$ and the comb follows. At $m = 2$, a shape symmetric through its center, only odd $k$ survive.</p>
+      </div>
+      <div class="stp">
+        <p>Mirror symmetry is a different constraint. Starting on the axis, $x[-n] = \overline{x[n]}$, which forces every $X[k]$ to be real. Tilt the star and the imaginary parts come back.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="filt">
+    <div class="fig">
+      <canvas id="cvFilt" aria-label="The filtered shape and its circles beside the frequency response and spectra"></canvas>
+      <div class="figbar">
+        <div class="seg" id="segFilt"><button data-m="low">low-pass</button><button data-m="high">high-pass</button><button data-m="avg">moving average</button><button data-m="deriv">derivative</button></div>
+        <span class="figcap" id="capFilt"></span>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>Filtering a shape</h2>
+        <p>A shape is a signal, so we can pass it through an LTI system. In frequency that only reweights the circles:</p>
+        $$Y[k] = H(k\omega_0)\,X[k].$$
+      </div>
+      <div class="stp">
+        <p>A low-pass $H$ keeps the slow circles and shrinks the fast ones, so the shape rounds off.</p>
+      </div>
+      <div class="stp">
+        <p>Its complement keeps only the fast circles. Drawn as the gap between the shape and its low-pass version, that detail bunches up at the corners, and the fast circles riding on the smooth curve fill them back in.</p>
+      </div>
+      <div class="stp">
+        <p>Averaging each point with its neighbors is a convolution, so it is also a reweighting, by a sinc-like $H$. The averaged samples land right on the reweighted curve.</p>
+      </div>
+      <div class="stp">
+        <p>Multiplying by $ik\omega_0$ differentiates every circle, since $\frac{d}{dt}e^{i\omega_0 k t} = ik\omega_0\,e^{i\omega_0 k t}$. The result is the velocity, which always points along the curve.</p>
+      </div>
+    </div>
+  </section>
+  <div class="outro"><p>Try a star, a word, or your own drawing in the <a href="#demo">demo</a> and scroll through again.</p></div>
 </article>
 
 <script>
@@ -1401,45 +1459,6 @@ FIG.signal = {
   },
 };
 
-/* ---------------- 3. un-spin and average ---------------- */
-const U = { k: 1, z: null, capKey: '' };
-FIG.unspin = {
-  draw(ctx, w, h, sec) {
-    const N = S.N, k = U.k, w0 = TAU / N;
-    const s = sec.idx === 0 ? 0 : sec.idx === 1 ? ease(clamp01(sec.sp * 1.15)) : 1;
-    const wl = w * 0.66, R = S.rmax * 1.05;
-    const v = makeView(-R, R, -R, R, wl, h, 18);
-    axes(ctx, v, wl, h);
-    ctx.strokeStyle = C.orig; ctx.lineWidth = 1.2; outlinePath(ctx, v); ctx.stroke();
-    const hs = hues(); let mr = 0, mi = 0;
-    for (let n = 0; n < N; n++) {
-      const a = -s * k * w0 * n, c = Math.cos(a), sn = Math.sin(a);
-      const yr = S.re[n] * c - S.im[n] * sn, yi = S.re[n] * sn + S.im[n] * c;
-      mr += yr; mi += yi;
-      dot(ctx, v.X(yr), v.Y(yi), N > 256 ? 1.6 : 2.4, hs[n]);
-    }
-    mr /= N; mi /= N;
-    arrow(ctx, v.X(0), v.Y(0), v.X(mr), v.Y(mi), C.fg, 2.4);
-    dot(ctx, v.X(mr), v.Y(mi), 5, C.fg);
-    // magnified view of the average
-    const ix = wl + 14, iw = w - ix - 4, ih = Math.min(iw, h - 70), iy = (h - ih) / 2;
-    if (iw < 90) return;
-    const T = term(k), target = Math.max(Math.hypot(mr, mi), T.mag, 1e-6) * 1.35;
-    U.z = U.z == null ? target : U.z + (target - U.z) * 0.1;
-    const vz = makeView(-U.z, U.z, -U.z, U.z, iw, ih, 12, ix, iy);
-    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(ix, iy, iw, ih);
-    ctx.save(); ctx.beginPath(); ctx.rect(ix, iy, iw, ih); ctx.clip();
-    axes(ctx, vz, iw, ih, ix, iy);
-    ctx.setLineDash([3, 4]); ring(ctx, vz.X(0), vz.Y(0), T.mag * vz.s, C.faint, 1); ctx.setLineDash([]);
-    arrow(ctx, vz.X(0), vz.Y(0), vz.X(mr), vz.Y(mi), C.accent2, 2.4);
-    ctx.restore();
-    label(ctx, `average, magnified ×${fmt(vz.s / v.s, 1)}`, ix, iy - 8, C.muted, 'left', 12);
-    label(ctx, s >= 0.999 ? `= X[${k}]` : `${Math.round(s * 100)}% un-spun`, ix + iw / 2, iy + ih + 20, s >= 0.999 ? C.accent2 : C.muted, 'center', 14, '600');
-    const key = S.version + ':' + k;
-    if (U.capKey !== key) { U.capKey = key; $('#capUnspin').innerHTML = tex(String.raw`X[${k}] = ${cTex(T.re, T.im)} = ${polarTex(T.re, T.im)}`); }
-  },
-};
-
 /* ---------------- 4. one circle per term, then the chain ---------------- */
 const CC = { set: 'low', comps: [], init: [], Rmax: 1, curve: null, bb: null, cam: null, t: 0, manual: null, raw: 0, showShape: true, btnState: '' };
 function compColor(i, n) { return `hsl(${Math.round(205 + 300 * i / n) % 360} ${C.dark ? '72%' : '64%'} ${C.dark ? '64%' : '45%'})`; }
@@ -1629,6 +1648,326 @@ FIG.corners = {
   },
 };
 
+/* ---------------- shared helpers for the property sections ---------------- */
+function dtfsTerms(re, im) {
+  const N = re.length, cs = new Float64Array(N), sn = new Float64Array(N);
+  for (let j = 0; j < N; j++) { cs[j] = Math.cos(TAU * j / N); sn[j] = Math.sin(TAU * j / N); }
+  const out = [];
+  for (let k = -N / 2; k < N / 2; k++) {
+    const kk = ((k % N) + N) % N;
+    let ar = 0, ai = 0, idx = 0;
+    for (let n = 0; n < N; n++) {
+      const c = cs[idx], s = sn[idx];
+      ar += re[n] * c + im[n] * s; ai += im[n] * c - re[n] * s;
+      idx += kk; if (idx >= N) idx -= N;
+    }
+    ar /= N; ai /= N;
+    out.push({ k, re: ar, im: ai, mag: Math.hypot(ar, ai), ph: Math.atan2(ai, ar) });
+  }
+  return out;
+}
+const mkTerm = (k, re, im) => ({ k, re, im, mag: Math.hypot(re, im), ph: Math.atan2(im, re) });
+// the k = 0 offset plus the n largest spinning terms, in drawing order
+function topTerms(terms, n) {
+  const z = terms.find(T => T.k === 0);
+  const rest = terms.filter(T => T.k !== 0 && T.mag > 0).sort((a, b) => b.mag - a.mag).slice(0, n);
+  return z ? [z, ...rest] : rest;
+}
+function segSync(id, mode) { document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.m === mode)); }
+function polyline(ctx, pts, close) {
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (close) ctx.closePath();
+}
+function dial(ctx, cx, cy, R, ghost, cur, scaleMag, hi) {
+  ctx.strokeStyle = hi ? C.accent2 : C.line; ctx.lineWidth = hi ? 1.6 : 1;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+  const L = (re, im) => Math.min(1, Math.sqrt(Math.hypot(re, im) / scaleMag)) * R;
+  if (ghost) {
+    const lg = L(ghost[0], ghost[1]), ag = Math.atan2(ghost[1], ghost[0]);
+    if (lg > 1.5) { ctx.globalAlpha = 0.35; arrow(ctx, cx, cy, cx + lg * Math.cos(ag), cy - lg * Math.sin(ag), C.muted, 1.6, 6); ctx.globalAlpha = 1; }
+  }
+  const lc = L(cur[0], cur[1]), ac = Math.atan2(cur[1], cur[0]);
+  if (lc > 1.5) arrow(ctx, cx, cy, cx + lc * Math.cos(ac), cy - lc * Math.sin(ac), hi ? C.accent2 : C.fg, 2.2, 7);
+  else dot(ctx, cx, cy, 2, C.muted);
+}
+
+/* ---------------- 6. moving the shape moves the coefficients ---------------- */
+const PR = { t: 0, tau: 0, manual: null, shown: undefined };
+FIG.props = {
+  onStep() { PR.manual = null; PR.tau = 0; },
+  draw(ctx, w, h, sec, dt) {
+    const N = S.N;
+    PR.t = (PR.t + dt * N / 14) % N; PR.tau += dt;
+    const mode = PR.manual || [null, 'move', 'rotate', 'start', 'reverse'][Math.min(4, sec.idx)];
+    if (mode !== PR.shown) { PR.shown = mode; segSync('segProps', mode); }
+    const bb = S.bbox, span = Math.max(bb.x1 - bb.x0, bb.y1 - bb.y0), cx0 = (bb.x0 + bb.x1) / 2, cy0 = (bb.y0 + bb.y1) / 2;
+    let c = [0, 0], a = [1, 0], m = 0, r = 1, th = 0, sc = 1;
+    const ph = PR.tau;
+    if (mode === 'move') c = [0.22 * span * Math.sin(ph * 0.9), 0.15 * span * Math.sin(ph * 1.3)];
+    else if (mode === 'rotate') { th = 0.75 * Math.sin(ph * 0.8); sc = 1 + 0.28 * Math.sin(ph * 0.53); a = [sc * Math.cos(th), sc * Math.sin(th)]; }
+    else if (mode === 'start') m = Math.round(N / 3 * (1 - Math.cos(ph * 0.7)) / 2);
+    else if (mode === 'reverse') r = -1;
+    // x'[n] = c + a * x[m + r n]   <=>   X'[k] = a * X[r k] * e^{i w0 (r k) m} + c * delta[k]
+    const Xt = k => {
+      const kk = r * k, T = S.terms[(((kk + N / 2) % N) + N) % N], ang = TAU * kk * m / N;
+      const xr = T.re * Math.cos(ang) - T.im * Math.sin(ang), xi = T.re * Math.sin(ang) + T.im * Math.cos(ang);
+      const yr = a[0] * xr - a[1] * xi, yi = a[0] * xi + a[1] * xr;
+      return k === 0 ? [yr + c[0], yi + c[1]] : [yr, yi];
+    };
+    const xs = n => { const j = (((m + r * n) % N) + N) % N, xr = S.re[j], xi = S.im[j]; return [c[0] + a[0] * xr - a[1] * xi, c[1] + a[0] * xi + a[1] * xr]; };
+
+    const wide = w > h * 1.1, sw = wide ? w * 0.56 : w, sh = wide ? h : h * 0.55;
+    const ext = span * 0.5 * 1.45;
+    const v = makeView(cx0 - ext, cx0 + ext, cy0 - ext, cy0 + ext, sw, sh, 14);
+    axes(ctx, v, sw, sh);
+    if (mode) { ctx.strokeStyle = C.orig; ctx.lineWidth = 5; ctx.lineJoin = 'round'; outlinePath(ctx, v); ctx.stroke(); }
+    const pts = []; for (let n = 0; n < N; n++) { const p = xs(n); pts.push([v.X(p[0]), v.Y(p[1])]); }
+    ctx.strokeStyle = C.fg; ctx.lineWidth = 1.4; polyline(ctx, pts, true); ctx.stroke();
+    const Kc = Math.min(N / 2 - 1, 40), terms = [];
+    for (let k = -Kc; k <= Kc; k++) { const [re, im] = Xt(k); terms.push(mkTerm(k, re, im)); }
+    drawOrder(terms);
+    const tip = drawChain(ctx, v, terms, PR.t, N, true);
+    dot(ctx, v.X(tip[0]), v.Y(tip[1]), 4.5, C.accent2);
+    const p0 = xs(0), p1 = xs(Math.max(3, Math.round(N / 40)));
+    arrow(ctx, v.X(p0[0]), v.Y(p0[1]), v.X(p1[0]), v.Y(p1[1]), C.accent, 2.4, 9);
+    dot(ctx, v.X(p0[0]), v.Y(p0[1]), 5, C.accent);
+    label(ctx, 'n = 0', v.X(p0[0]) + 9, v.Y(p0[1]) - 9, C.accent, 'left', 13, '600');
+
+    // one dial per coefficient, k = -5..5
+    const ks = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
+    const ox = wide ? sw + 8 : 0, oy = wide ? 0 : sh + 4, dw = wide ? w - sw - 8 : w, dh = wide ? h : h - sh - 4;
+    const cols = wide ? 4 : 6, rows = Math.ceil(ks.length / cols), cw = dw / cols, ch = Math.min(cw, (dh - 70) / rows), R = Math.min(cw, ch) * 0.34;
+    let scaleMag = 1e-9; for (const k of ks) scaleMag = Math.max(scaleMag, term(k).mag);
+    const head = {
+      null: 'each dial is one X[k], k = −5 … 5',
+      move: 'X′[0] = X[0] + c,  every other X′[k] = X[k]',
+      rotate: `X′[k] = s·e^(iθ)·X[k],   s = ${sc.toFixed(2)},  θ = ${th.toFixed(2)}`,
+      start: `X′[k] = e^(iω₀km)·X[k],   m = ${m}`,
+      reverse: 'X′[k] = X[−k]',
+    }[mode];
+    label(ctx, head, ox + 8, oy + 22, mode ? C.accent2 : C.muted, 'left', 14, '600');
+    const gy0 = oy + 44 + (dh - 70 - rows * ch) / 2;
+    ks.forEach((k, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      const cx = ox + (col + 0.5) * cw, cy = gy0 + (row + 0.5) * ch;
+      const T = term(k), cur = Xt(k);
+      const changed = mode === 'move' ? k === 0 : mode === 'start' ? k !== 0 : !!mode;
+      dial(ctx, cx, cy, R, mode ? [T.re, T.im] : null, cur, scaleMag, changed);
+      label(ctx, `k = ${k}`, cx, cy + R + 16, changed ? C.fg : C.muted, 'center', 12, changed ? '600' : '');
+    });
+    label(ctx, 'faint arrow: before · length on a square-root scale', ox + 8, oy + dh - 10, C.muted, 'left', 11);
+  },
+};
+
+/* ---------------- 7. symmetry leaves gaps ---------------- */
+const SY = { NS: 840, t: 0, key: -1, re: null, im: null, terms: null, manualM: null, cycT: 0, shownM: -1 };
+// an m-pointed star sampled so that x[n + N/m] = e^{i 2 pi / m} x[n] exactly, starting at a tip on the real axis
+function starShape(m, N) {
+  const per = N / m, rho = 0.45;
+  const t0 = [1, 0], inn = [rho * Math.cos(Math.PI / m), rho * Math.sin(Math.PI / m)], t1 = [Math.cos(TAU / m), Math.sin(TAU / m)];
+  const re = new Float64Array(N), im = new Float64Array(N);
+  for (let j = 0; j < m; j++) {
+    const ca = Math.cos(TAU * j / m), sa = Math.sin(TAU * j / m);
+    for (let n = 0; n < per; n++) {
+      const u = n / per, f = u < 0.5 ? 2 * u : 2 * u - 1, A = u < 0.5 ? t0 : inn, B = u < 0.5 ? inn : t1;
+      const x = A[0] + (B[0] - A[0]) * f, y = A[1] + (B[1] - A[1]) * f;
+      re[j * per + n] = x * ca - y * sa; im[j * per + n] = x * sa + y * ca;
+    }
+  }
+  return { re, im };
+}
+FIG.sym = {
+  onStep() { SY.manualM = null; SY.cycT = 0; },
+  draw(ctx, w, h, sec, dt) {
+    const NS = SY.NS;
+    SY.t = (SY.t + dt * NS / 16) % NS;
+    let m = SY.manualM ?? 5;
+    if (sec.idx === 2 && SY.manualM == null) { SY.cycT += dt; m = [2, 3, 4, 5, 6, 7][Math.floor(SY.cycT / 2.4) % 6]; }
+    const tilt = sec.idx === 3 ? 0.5 * ease(clamp01((sec.sp - 0.35) / 0.3)) : 0;
+    if (m !== SY.shownM) { SY.shownM = m; $('#symM').value = m; $('#symMout').textContent = m; }
+    if (SY.key !== m) { const s = starShape(m, NS); SY.re = s.re; SY.im = s.im; SY.terms = dtfsTerms(s.re, s.im); SY.key = m; }
+    const ca = Math.cos(tilt), sa = Math.sin(tilt);
+    const X = k => { const T = SY.terms[k + NS / 2]; return [T.re * ca - T.im * sa, T.re * sa + T.im * ca]; };
+
+    const wide = w > h * 1.1, sw = wide ? w * 0.46 : w, sh = wide ? h : h * 0.5;
+    const v = makeView(-1.12, 1.12, -1.12, 1.12, sw, sh, 12);
+    axes(ctx, v, sw, sh);
+    const pts = []; for (let n = 0; n < NS; n++) pts.push([v.X(SY.re[n] * ca - SY.im[n] * sa), v.Y(SY.re[n] * sa + SY.im[n] * ca)]);
+    ctx.strokeStyle = C.orig; ctx.lineWidth = 5; ctx.lineJoin = 'round'; polyline(ctx, pts, true); ctx.stroke();
+    const terms = []; for (let k = -60; k <= 60; k++) { const [re, im] = X(k); terms.push(mkTerm(k, re, im)); }
+    const chain = topTerms(terms, 30);
+    const tip = drawChain(ctx, v, chain, SY.t, NS, true);
+    dot(ctx, v.X(tip[0]), v.Y(tip[1]), 4.5, C.accent2);
+    dot(ctx, pts[0][0], pts[0][1], 5, C.accent);
+    label(ctx, 'n = 0', pts[0][0] + 8, pts[0][1] - 8, C.accent, 'left', 12, '600');
+
+    // spectrum, k = -K..K
+    const K = 16, ox = wide ? sw + 24 : 30, oy = wide ? 20 : sh + 16, pw = (wide ? w - sw - 34 : w - 44), ph = (wide ? h - 40 : h - sh - 30);
+    const XK = k => ox + (k + K + 0.5) / (2 * K + 1) * pw;
+    let mx = 1e-12; for (let k = -K; k <= K; k++) { const [re, im] = X(k); mx = Math.max(mx, Math.hypot(re, im)); }
+    const allowed = k => ((k - 1) % m + m) % m === 0;
+    const stems = (y0, hh, val, signed, col) => {
+      const base = signed ? y0 + hh / 2 : y0 + hh;
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ox, base); ctx.lineTo(ox + pw, base); ctx.stroke();
+      for (let k = -K; k <= K; k++) {
+        const vv = val(k), x = XK(k);
+        if (Math.abs(vv) < 1e-9 * mx) { ctx.strokeStyle = C.faint; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, base, 2.4, 0, TAU); ctx.stroke(); continue; }
+        const y = base - vv / mx * (signed ? hh / 2 - 6 : hh - 10);
+        ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, y); ctx.stroke();
+        dot(ctx, x, y, 3.4, col);
+      }
+    };
+    if (sec.idx < 3) {
+      const top = oy + 46, hh = ph - 90;
+      label(ctx, `|X[k]| for a ${m}-fold symmetric star`, ox, oy + 8, C.muted, 'left', 13);
+      const list = []; for (let k = -K; k <= K; k++) if (allowed(k)) list.push(k);
+      label(ctx, `nonzero only at k ≡ 1 (mod ${m}):  k = ${list.join(', ')}`, ox, oy + 28, C.accent2, 'left', 14, '600');
+      for (let k = -K; k <= K; k++) if (allowed(k)) { ctx.fillStyle = C.accent2; ctx.globalAlpha = 0.08; ctx.fillRect(XK(k) - pw / (2 * K + 1) / 2, top, pw / (2 * K + 1), hh); ctx.globalAlpha = 1; }
+      stems(top, hh, k => { const [re, im] = X(k); return Math.hypot(re, im); }, false, C.accent);
+      for (let k = -K; k <= K; k += 1) if (k % 4 === 0 || allowed(k)) label(ctx, String(k), XK(k), top + hh + 16, allowed(k) ? C.fg : C.muted, 'center', 11);
+    } else {
+      const hh = (ph - 80) / 2, imZero = Math.abs(tilt) < 1e-6;
+      label(ctx, 'Re X[k]', ox, oy + 8, C.muted, 'left', 13, '600');
+      stems(oy + 20, hh, k => X(k)[0], true, C.accent);
+      const y2 = oy + 40 + hh;
+      label(ctx, 'Im X[k]', ox, y2 + 8, C.muted, 'left', 13, '600');
+      label(ctx, imZero ? 'all zero: every coefficient is real' : `tilted by ${tilt.toFixed(2)} rad: imaginary parts return`, ox + 70, y2 + 8, C.accent2, 'left', 13, '600');
+      stems(y2 + 20, hh, k => X(k)[1], true, C.accent2);
+      for (let k = -K; k <= K; k += 4) label(ctx, String(k), XK(k), y2 + 20 + hh + 14, C.muted, 'center', 11);
+    }
+  },
+};
+
+/* ---------------- 8. filtering a shape ---------------- */
+const FL = { t: 0, manual: null, key: '', curve: null, terms: null, posTerms: null, chain: null, avgPts: null, mag: 1, vScale: 1, shown: null };
+const FL_CAP = {
+  low: String.raw`Y[k] = e^{-k^2/2\sigma^2}\,X[k]`,
+  high: String.raw`Y[k] = \big(1 - e^{-k^2/2\sigma^2}\big)\,X[k]`,
+  avg: String.raw`y[n] = \tfrac{1}{L}\textstyle\sum_{|j| \le (L-1)/2} x[n+j] \;\Longleftrightarrow\; Y[k] = \frac{\sin(\omega_0 k L/2)}{L\,\sin(\omega_0 k/2)}\,X[k]`,
+  deriv: String.raw`Y[k] = ik\omega_0\,X[k]`,
+};
+FIG.filt = {
+  onStep() { FL.manual = null; },
+  params(sec) {
+    const N = S.N;
+    if (FL.manual) return { mode: FL.manual, p: { low: 5, high: 8, avg: 15, deriv: 0 }[FL.manual] };
+    const i = sec.idx, sp = sec.sp;
+    if (i === 0) return { mode: 'low', p: Math.round(N / 6) };
+    if (i === 1) return { mode: 'low', p: Math.max(2, Math.round(N / 6 * Math.pow(0.05, clamp01(sp * 1.2)))) };
+    if (i === 2) return { mode: 'high', p: 8 };
+    if (i === 3) return { mode: 'avg', p: 1 + 2 * Math.round(clamp01(sp * 1.25) * 15) };
+    return { mode: 'deriv', p: 0 };
+  },
+  H(mode, p, k) {
+    if (mode === 'low') return Math.exp(-0.5 * (k / p) ** 2);
+    if (mode === 'high') return 1 - Math.exp(-0.5 * (k / p) ** 2);
+    if (mode === 'avg') return k === 0 ? 1 : Math.sin(Math.PI * k * p / S.N) / (p * Math.sin(Math.PI * k / S.N));
+    return 0;
+  },
+  draw(ctx, w, h, sec, dt) {
+    const N = S.N, { mode, p } = this.params(sec), w0 = TAU / N;
+    FL.t = (FL.t + dt * N / 14) % N;
+    if (mode !== FL.shown) { FL.shown = mode; segSync('segFilt', mode); $('#capFilt').innerHTML = tex(FL_CAP[mode]); }
+    const bb = S.bbox, span = Math.max(bb.x1 - bb.x0, bb.y1 - bb.y0);
+    const key = `${S.version}:${mode}:${p}`;
+    if (FL.key !== key) {
+      FL.key = key;
+      if (mode === 'deriv') {
+        const sig = Math.min(N / 2, 48), g = k => Math.exp(-0.5 * (k / sig) ** 2);   // light smoothing so the arrow is steady
+        FL.terms = S.terms.map(T => mkTerm(T.k, -w0 * T.k * T.im * g(T.k), w0 * T.k * T.re * g(T.k)));
+        FL.posTerms = S.terms.map(T => mkTerm(T.k, T.re * g(T.k), T.im * g(T.k)));
+        let sum = 0; for (let j = 0; j < 64; j++) { const vv = tipAt(FL.terms, j * N / 64, N); sum += Math.hypot(vv[0], vv[1]); }
+        FL.vScale = 0.2 * span / Math.max(1e-9, sum / 64);
+      } else {
+        FL.terms = S.terms.map(T => { const Hk = this.H(mode, p, T.k); return mkTerm(T.k, T.re * Hk, T.im * Hk); });
+        FL.curve = buildCurve(FL.terms.filter(T => T.mag > 1e-7 * (S.rmax || 1)), N);
+        FL.mag = 1;
+        if (mode === 'high') {   // the smooth part the detail rides on: x = x_low + x_high
+          const lowT = S.terms.map(T => { const g = Math.exp(-0.5 * (T.k / p) ** 2); return mkTerm(T.k, T.re * g, T.im * g); });
+          FL.lowTerms = lowT; FL.lowCurve = buildCurve(lowT.filter(T => T.mag > 1e-7 * (S.rmax || 1)), N);
+        }
+      }
+      FL.chain = topTerms(FL.terms, 50);
+      FL.avgPts = null;
+      if (mode === 'avg') {
+        const hL = (p - 1) / 2;
+        FL.avgPts = Array.from({ length: N }, (_, n) => {
+          let a = 0, b = 0; for (let j = -hL; j <= hL; j++) { const q = ((n + j) % N + N) % N; a += S.re[q]; b += S.im[q]; }
+          return [a / p, b / p];
+        });
+      }
+    }
+
+    const wide = w > h * 1.1, sw = wide ? w * 0.56 : w, sh = wide ? h : h * 0.55;
+    const v = sampleView(sw, sh, false, 20);
+    if (mode === 'deriv') {
+      ctx.strokeStyle = C.fg; ctx.lineWidth = 1.4; outlinePath(ctx, v); ctx.stroke();
+      const pos = tipAt(FL.posTerms, FL.t, N), vel = tipAt(FL.terms, FL.t, N);
+      for (let j = 1; j <= 14; j++) {
+        const tt = FL.t - j * N / 90, pp = tipAt(FL.posTerms, tt, N), vv = tipAt(FL.terms, tt, N);
+        ctx.globalAlpha = 0.25 * (1 - j / 15);
+        arrow(ctx, v.X(pp[0]), v.Y(pp[1]), v.X(pp[0] + vv[0] * FL.vScale), v.Y(pp[1] + vv[1] * FL.vScale), C.accent2, 1.5, 6);
+      }
+      ctx.globalAlpha = 1;
+      arrow(ctx, v.X(pos[0]), v.Y(pos[1]), v.X(pos[0] + vel[0] * FL.vScale), v.Y(pos[1] + vel[1] * FL.vScale), C.accent2, 3, 12);
+      dot(ctx, v.X(pos[0]), v.Y(pos[1]), 5, C.fg);
+      const sp2 = Math.hypot(vel[0], vel[1]) || 1, ux = vel[0] / sp2, uy = vel[1] / sp2;
+      const lx = v.X(pos[0] + vel[0] * FL.vScale) + ux * 18, ly = v.Y(pos[1] + vel[1] * FL.vScale) - uy * 18 + 4;
+      label(ctx, 'x′(t)', lx, ly, C.accent2, ux >= 0 ? 'left' : 'right', 14, '600');
+    } else if (mode === 'high') {
+      const lc = FL.lowCurve, f = lc.R / N;
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.6;
+      ctx.beginPath(); for (let j = 0; j <= lc.R; j++) { const X = v.X(lc.re[j]), Y = v.Y(lc.im[j]); j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.stroke(); ctx.globalAlpha = 1;
+      let mxl = 1e-9; const gaps = [];
+      for (let n = 0; n < N; n++) { const lx = lc.re[n * f], ly = lc.im[n * f], d = Math.hypot(S.re[n] - lx, S.im[n] - ly); gaps.push([lx, ly, d]); mxl = Math.max(mxl, d); }
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 1.6;
+      gaps.forEach(([lx, ly, d], n) => { ctx.globalAlpha = 0.25 + 0.75 * d / mxl; ctx.beginPath(); ctx.moveTo(v.X(lx), v.Y(ly)); ctx.lineTo(v.X(S.re[n]), v.Y(S.im[n])); ctx.stroke(); });
+      ctx.globalAlpha = 1;
+      const lo = tipAt(FL.lowTerms, FL.t, N), vt = { s: v.s, X: x => v.X(x + lo[0]), Y: y => v.Y(y + lo[1]) };
+      const tip = drawChain(ctx, vt, FL.chain.filter(T => T.k !== 0), FL.t, N, true);
+      dot(ctx, vt.X(tip[0]), vt.Y(tip[1]), 4.5, C.accent2);
+      label(ctx, `σ = ${p}:  gray = low-pass shape, blue = high-pass detail x[n] − x_low[n]`, 14, sh - 12, C.muted, 'left', 13);
+    } else {
+      const mg = FL.mag, vv = { s: v.s * mg, X: x => v.X(0) + x * v.s * mg, Y: y => v.Y(0) - y * v.s * mg };
+      ctx.strokeStyle = C.orig; ctx.lineWidth = 5; ctx.lineJoin = 'round'; outlinePath(ctx, v); ctx.stroke();
+      const tip = drawChain(ctx, vv, FL.chain, FL.t, N, true);
+      drawCurve(ctx, vv, FL.curve, C.accent, 1, 2.2);
+      dot(ctx, vv.X(tip[0]), vv.Y(tip[1]), 4.5, C.accent2);
+      if (FL.avgPts) for (const [x, y] of FL.avgPts) dot(ctx, v.X(x), v.Y(y), 2.3, C.accent2);
+      const note = mode === 'low' ? `σ = ${p}` : `L = ${p}:  dots = averaged samples, line = reweighted circles`;
+      label(ctx, note, 14, sh - 12, C.muted, 'left', 13);
+    }
+
+    // H(k w0) on top, spectra underneath, sharing one k axis
+    const Kw = Math.min(N / 2 - 1, 48), ox = wide ? sw + 30 : 34, pw = wide ? w - sw - 40 : w - 48;
+    const oy = wide ? 24 : sh + 14, ph = wide ? h - 48 : h - sh - 28;
+    const XK = k => ox + (k + Kw) / (2 * Kw) * pw;
+    const hTop = oy + 22, hH = ph * 0.42, sTop = hTop + hH + 46, sH = ph - (sTop - oy) - 18;
+    label(ctx, mode === 'deriv' ? '|H(kω₀)| = |k|ω₀   (H itself is imaginary)' : 'H(kω₀)', ox, oy + 6, C.accent2, 'left', 13, '600');
+    const yH = val => hTop + hH - (val + 0.25) / 1.3 * hH;
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(ox, yH(0)); ctx.lineTo(ox + pw, yH(0)); ctx.stroke();
+    ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(ox, yH(1)); ctx.lineTo(ox + pw, yH(1)); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx, '1', ox - 6, yH(1) + 4, C.muted, 'right', 11); label(ctx, '0', ox - 6, yH(0) + 4, C.muted, 'right', 11);
+    ctx.strokeStyle = C.accent2; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (let k = -Kw; k <= Kw; k++) {
+      const hv = mode === 'deriv' ? Math.abs(k) / Kw : this.H(mode, p, k);
+      k === -Kw ? ctx.moveTo(XK(k), yH(hv)) : ctx.lineTo(XK(k), yH(hv));
+    }
+    ctx.stroke();
+    label(ctx, 'spectrum before (gray) and after (blue), square-root scale', ox, sTop - 10, C.muted, 'left', 12);
+    let mx = 1e-12, my = 1e-12;
+    for (let k = -Kw; k <= Kw; k++) { mx = Math.max(mx, term(k).mag); my = Math.max(my, FL.terms[k + N / 2].mag); }
+    const bw = Math.max(1.5, pw / (2 * Kw + 1) * 0.42);
+    for (let k = -Kw; k <= Kw; k++) {
+      const x = XK(k), hx = Math.sqrt(term(k).mag / mx) * sH, hy = Math.sqrt(FL.terms[k + N / 2].mag / (mode === 'deriv' ? my : mx)) * sH;
+      ctx.fillStyle = C.faint; ctx.fillRect(x - bw, sTop + sH - hx, bw, hx);
+      ctx.fillStyle = C.accent; ctx.fillRect(x, sTop + sH - hy, bw, hy);
+    }
+    ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(ox, sTop + sH + 0.5); ctx.lineTo(ox + pw, sTop + sH + 0.5); ctx.stroke();
+    for (const k of [-Kw, -Math.round(Kw / 2), 0, Math.round(Kw / 2), Kw]) label(ctx, String(k), XK(k), sTop + sH + 15, C.muted, 'center', 11);
+  },
+};
+
 /* ================================================================
    Data changes and wiring
    ================================================================ */
@@ -1637,7 +1976,7 @@ function onDataChanged() {
   $('#count').max = S.N;
   if (S.count > S.N) { S.count = S.N; $('#count').value = S.N; }
   initComps(CC.set); renderKnobs();
-  K5.key = ''; U.capKey = ''; SG.capN = -1; U.z = null;
+  K5.key = ''; SG.capN = -1; FL.key = '';
 }
 
 function syncOutlineControls() {
@@ -1734,15 +2073,15 @@ function init() {
     }
   });
   ce.addEventListener('pointerleave', () => { E.hoverT = -1e9; });
-  document.querySelectorAll('#kChips button').forEach(b => {
-    b.classList.toggle('on', +b.dataset.k === U.k);
-    b.addEventListener('click', () => { U.k = +b.dataset.k; U.z = null; document.querySelectorAll('#kChips button').forEach(x => x.classList.toggle('on', x === b)); });
-  });
   $('#cset').addEventListener('change', e => { initComps(e.target.value); renderKnobs(); CC.showShape = e.target.value !== 'blank'; $('#showShape').checked = CC.showShape; });
   $('#creset').addEventListener('click', () => { CC.comps = CC.init.map(c => ({ ...c })); CC.curve = null; renderKnobs(); });
   $('#showShape').addEventListener('change', e => { CC.showShape = e.target.checked; });
   $('#stackBtn').addEventListener('click', () => { CC.manual = CC.raw > 0.5 ? 0 : 1; });
   $('#k5').addEventListener('input', e => { K5.manualK = +e.target.value; });
+
+  document.querySelectorAll('#segProps button').forEach(b => b.addEventListener('click', () => { PR.manual = b.dataset.m; PR.tau = 0; }));
+  document.querySelectorAll('#segFilt button').forEach(b => b.addEventListener('click', () => { FL.manual = b.dataset.m; }));
+  $('#symM').addEventListener('input', e => { SY.manualM = +e.target.value; $('#symMout').textContent = e.target.value; });
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { S.playing = false; $('#play').textContent = 'Play'; }
   useImage(makeSample('pi'), 'pi');
