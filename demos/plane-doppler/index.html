@@ -1,0 +1,1789 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Where Was This Recorded? · EE66 Demos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+/* Layout: a masthead, a full-width working tool, then a long article where short passages
+   scroll past a sticky figure that animates with them. Same system as Fourier Circles. */
+:root {
+  --bg: #fbfbf9; --panel: #ffffff; --fg: #1c1d20; --muted: #686a70; --faint: #d4d5d8; --line: #e7e7e3;
+  --accent: #2257b0; --accent2: #d35f12; --accent3: #2f8a57; --accent4: #7a3fb0;
+  --chip: #f1f1ed; --dark: 0; color-scheme: light;
+  --serif: "STIX Two Text", "STIX Two", Georgia, serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121315; --panel: #18191c; --fg: #e8e8e4; --muted: #9d9fa5; --faint: #3a3c41; --line: #27292d;
+    --accent: #7fa9ff; --accent2: #ff9b55; --accent3: #6fd39a; --accent4: #c39bf0;
+    --chip: #222327; --dark: 1; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121315; --panel: #18191c; --fg: #e8e8e4; --muted: #9d9fa5; --faint: #3a3c41; --line: #27292d;
+  --accent: #7fa9ff; --accent2: #ff9b55; --accent3: #6fd39a; --accent4: #c39bf0;
+  --chip: #222327; --dark: 1; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+button, select, input { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stp { transition: none !important; } }
+
+.masthead {
+  max-width: 1320px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 32px; flex-wrap: wrap;
+  padding-block: 40px 22px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.masthead h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(34px, 5vw, 54px); line-height: 1.02; margin: 0; letter-spacing: -.012em; text-wrap: balance; }
+.masthead p { font-family: var(--serif); font-size: 19px; line-height: 1.45; color: var(--muted); max-width: 34em; margin: 10px 0 0; }
+.masthead .jump { color: var(--accent); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.masthead .jump:hover { text-decoration: underline; }
+
+/* ---------- tool ---------- */
+#tool {
+  display: grid; grid-template-columns: minmax(0, 1fr) 320px; height: min(78vh, 760px); min-height: 500px;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.stage-wrap { position: relative; min-height: 0; }
+#stage { width: 100%; height: 100%; display: block; }
+.panel { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 2px 18px 22px; }
+.group { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.group:last-child { border-bottom: 0; }
+.group h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 64px; align-items: center; gap: 8px; }
+.row label { color: var(--muted); }
+.row output { text-align: right; font: 12px var(--mono); }
+input[type=range] { accent-color: var(--accent); width: 100%; min-width: 0; }
+input[type=checkbox] { accent-color: var(--accent); }
+button.btn { border: 1px solid var(--faint); background: var(--panel); padding: 5px 12px; border-radius: 4px; cursor: pointer; }
+button.btn:hover { border-color: var(--muted); }
+button.primary { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+table.fit { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.fit th, table.fit td { padding: 3px 4px; text-align: right; }
+table.fit th { color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--line); }
+table.fit td:first-child, table.fit th:first-child { text-align: left; }
+table.fit td.fitv { color: var(--accent2); font-weight: 600; }
+.note { font-size: 12px; color: var(--muted); margin: 0; }
+
+/* ---------- article ---------- */
+.lede {
+  max-width: 40rem; margin: 80px auto 0; font-family: var(--serif); font-size: 21px; line-height: 1.55;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.lede p { margin: 0; }
+.scrolly {
+  display: grid; grid-template-columns: minmax(280px, 390px) minmax(0, 1fr); column-gap: 56px; max-width: 1320px; margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.scrolly + .scrolly { border-top: 1px solid var(--line); }
+.steps { grid-column: 1; grid-row: 1; padding: 34vh 0 90vh; min-width: 0; }
+.stp { font-family: var(--serif); font-size: 19px; line-height: 1.6; margin: 0 0 58vh; opacity: .28; transition: opacity .35s ease; }
+.stp:last-child { margin-bottom: 0; }
+.stp.on { opacity: 1; }
+.stp h2 { font-family: var(--serif); font-weight: 600; font-size: 31px; line-height: 1.12; margin: 0 0 14px; text-wrap: balance; letter-spacing: -.005em; }
+.stp p { margin: 0 0 12px; }
+.stp p:last-child { margin-bottom: 0; }
+.stp .katex { font-size: 1.07em; }
+.stp .katex-display { margin: 14px 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.fig {
+  grid-column: 2; grid-row: 1; position: sticky; top: 0; height: 100vh; padding-block: 5vh 4vh;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.fig canvas { flex: 1; min-height: 0; width: 100%; display: block; }
+.figbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 13px; color: var(--muted); min-height: 30px; }
+.figcap { font-size: 15px; color: var(--fg); }
+.figcap .katex { font-size: 1.05em; }
+.seg { display: inline-flex; border: 1px solid var(--faint); border-radius: 4px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 4px 10px; cursor: pointer; color: var(--muted); }
+.seg button + button { border-left: 1px solid var(--faint); }
+.seg button.on { background: var(--fg); color: var(--bg); }
+.slider { display: flex; align-items: center; gap: 8px; min-width: 190px; flex: 1; }
+.slider label { white-space: nowrap; }
+.slider output { font: 12px var(--mono); min-width: 7ch; color: var(--fg); white-space: nowrap; }
+.outro {
+  max-width: 40rem; margin: 0 auto; padding-block: 40px 120px; font-family: var(--serif); font-size: 19px; line-height: 1.6; color: var(--muted);
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.outro p { margin: 0 0 12px; }
+
+@media (max-width: 900px) {
+  #tool { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .stage-wrap { height: 62vh; }
+  .panel { border-left: 0; border-top: 1px solid var(--line); }
+  .scrolly { grid-template-columns: minmax(0, 1fr); }
+  .fig { grid-column: 1; height: 62vh; z-index: 1; background: var(--bg); padding-block: 10px; }
+  .steps { grid-column: 1; position: relative; z-index: 2; padding: 66vh 0 30vh; }
+  .stp { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; font-size: 17px; opacity: 1; margin-bottom: 70vh; }
+  .stp h2 { font-size: 25px; }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <a class="back" href="../" style="display:inline-block;margin-bottom:14px;color:var(--muted);text-decoration:none;font-size:14px">← EE66 demos</a>
+    <h1>Where Was This Recorded?</h1>
+    <p>A plane passing overhead leaves a falling tone in any recording. Its shape gives away the plane's speed and how close it passed, which is enough to start narrowing down where the microphone was. Everything on this page is simulated.</p>
+  </div>
+  <a class="jump" href="#how">How it works ↓</a>
+</header>
+
+<section id="tool">
+  <div class="stage-wrap"><canvas id="stage" aria-label="Top view of the flyover and the spectrogram of what the microphone hears"></canvas></div>
+  <aside class="panel">
+    <div class="group">
+      <h3>The flyover</h3>
+      <div class="row"><label for="pV">Plane speed</label><input type="range" id="pV" min="40" max="160" step="1" value="92"><output id="pVout"></output></div>
+      <div class="row"><label for="pD">Closest distance</label><input type="range" id="pD" min="0" max="1" step="0.001" value="0.5"><output id="pDout"></output></div>
+      <div class="row"><label for="pF">Engine pitch</label><input type="range" id="pF" min="90" max="150" step="1" value="130"><output id="pFout"></output></div>
+      <div class="row"><label for="pN">Noise</label><input type="range" id="pN" min="0" max="1.5" step="0.01" value="0.5"><output id="pNout"></output></div>
+      <div class="checks"><label><input type="checkbox" id="pHum" checked> 60 Hz power-line hum</label></div>
+      <div class="btnrow">
+        <button class="btn primary" id="playBtn">▶ Play the flyover</button>
+        <button class="btn" id="reseed">New noise</button>
+      </div>
+      <p class="note">60 seconds of synthetic audio. The plane is closest at 30 s.</p>
+    </div>
+    <div class="group">
+      <h3>What the fit recovers</h3>
+      <table class="fit">
+        <thead><tr><th></th><th>true</th><th>fitted</th></tr></thead>
+        <tbody id="fitRows"></tbody>
+      </table>
+      <p class="note" id="fitNote"></p>
+      <div class="checks"><label><input type="checkbox" id="showFit" checked> Show traced line and fit</label></div>
+    </div>
+  </aside>
+</section>
+
+<article id="how">
+  <div class="lede">
+    <p>Every step is something from this course: DFTs and windows to see the tone, a low-rank cleanup to remove hum, least squares to read off the numbers, and a search to turn them into a place. The figures follow the flyover set up above.</p>
+  </div>
+
+  <section class="scrolly" data-sec="doppler">
+    <div class="fig">
+      <canvas id="cvDoppler" aria-label="Wavefronts from a moving source reaching listeners ahead and behind"></canvas>
+      <div class="figbar">
+        <div class="slider"><label for="dopV">source speed</label><input type="range" id="dopV" min="0" max="0.9" step="0.01" value="0"><output id="dopVout">0 c</output></div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>Squeezed and stretched</h2>
+        <p>A source sends out a crest every $1/f_0$ seconds. Standing still, the crests spread out evenly in every direction.</p>
+      </div>
+      <div class="stp">
+        <p>Moving, it catches up with the crests ahead and runs away from the ones behind. A listener ahead hears a higher pitch and one behind hears a lower one:</p>
+        $$f = f_0\,\frac{c}{c - v},$$
+        <p>where $c = 343$ m/s and $v$ is how fast the gap closes.</p>
+      </div>
+      <div class="stp">
+        <p>A car horn at 425 Hz passing at 23 m/s is heard at $425 \cdot \tfrac{343}{320} = 455$ Hz on the way in and 398 Hz on the way out. Run that backwards and the two pitches give the speed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="stft">
+    <div class="fig">
+      <canvas id="cvStft" aria-label="A chunk of the recording, its DFT, and the spectrogram built column by column"></canvas>
+      <div class="figbar"><span class="figcap" id="capStft"></span></div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>One DFT per chunk</h2>
+        <p>A single DFT of the whole recording says which pitches occur but not when. So take a short chunk, window it, and transform that:</p>
+        $$X(m,k) = \sum_{n=0}^{L-1} w[n]\,x[n+mH]\,e^{-i\frac{2\pi}{L}kn}.$$
+      </div>
+      <div class="stp">
+        <p>Each chunk becomes one column. Sliding the chunk along builds the spectrogram, and the plane shows up as a bright line that falls.</p>
+      </div>
+      <div class="stp">
+        <p>Before the plane passes the tone sits high, and after it settles low. The power-line hum stays flat the whole time.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="window">
+    <div class="fig">
+      <canvas id="cvWin" aria-label="The spectrogram at the chosen window length, and the window's frequency response"></canvas>
+      <div class="figbar">
+        <div class="slider"><label for="winT">window T</label><input type="range" id="winT" min="0" max="1" step="0.001" value="0.5"><output id="winTout"></output></div>
+        <span class="figcap" id="capWin"></span>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>Short windows blur pitch</h2>
+        <p>A chunk $T$ seconds long can only tell apart frequencies about $1/T$ apart, so a short window turns every line into a wide smear.</p>
+      </div>
+      <div class="stp">
+        <p>A long window sharpens the pitch, but the tone keeps moving while we listen, so the falling part smears across time.</p>
+      </div>
+      <div class="stp">
+        <p>If the tone sweeps at $\alpha$ Hz/s, the smear is about $\alpha T$ and the resolution about $1/T$. They balance at $T \approx 1/\sqrt{\alpha}$. The Hann taper also keeps loud lines from leaking: its sidelobes sit near −31 dB, against −13 dB for a plain cut.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="hum">
+    <div class="fig">
+      <canvas id="cvHum" aria-label="The spectrogram before and after removing hum, and the SVD's variance per component"></canvas>
+      <div class="figbar">
+        <div class="seg" id="segHum"><button data-m="raw">raw</button><button data-m="svd">remove rank 1</button><button data-m="median">subtract median</button></div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>Hum is nearly rank one</h2>
+        <p>Power-line hum puts the same spectrum into every column. As a frequency-by-time matrix, that is a single outer product $\mathbf{u}\,\mathbf{1}^{\top}$.</p>
+      </div>
+      <div class="stp">
+        <p>So the SVD puts almost all of the energy in its first component. Subtract that rank-one piece and the hum is gone, while the moving tone, which is not a fixed column, survives.</p>
+      </div>
+      <div class="stp">
+        <p>The tool does something cheaper: subtract each frequency's median over time. A median ignores the loud flyover, which a mean would not.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="model">
+    <div class="fig">
+      <canvas id="cvModel" aria-label="Top view of a plane passing two listeners and the pitch each one hears"></canvas>
+      <div class="figbar" id="modelCtl">
+        <div class="slider"><label for="mV">v</label><input type="range" id="mV" min="30" max="160" step="1" value="92"><output id="mVout"></output></div>
+        <div class="slider"><label for="mD">d</label><input type="range" id="mD" min="0" max="1" step="0.001" value="0.5"><output id="mDout"></output></div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>One falling tone, four numbers</h2>
+        <p>Two listeners hear the same plane. The closer one hears the pitch drop suddenly; the farther one hears it slide.</p>
+      </div>
+      <div class="stp">
+        <p>Speed sets how far the pitch falls.</p>
+      </div>
+      <div class="stp">
+        <p>Closest distance sets how sharp the drop is.</p>
+      </div>
+      <div class="stp">
+        <p>Along a straight track the gap opens at</p>
+        $$v_r(t) = \frac{v^2\,(t - t_{\text{cpa}})}{\sqrt{d^2 + v^2\,(t - t_{\text{cpa}})^2}},$$
+        <p>and the heard pitch is $f(t) = f_0\,c\,/\,(c + v_r(t))$. Four numbers, $f_0$, $v$, $d$ and $t_{\text{cpa}}$, set the whole curve. Try the sliders.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="fit">
+    <div class="fig">
+      <canvas id="cvFit" aria-label="The traced line, the fitted curve converging, and the error surface over speed and distance"></canvas>
+      <div class="figbar"><span class="figcap" id="capFit"></span></div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>Least squares reads them off</h2>
+        <p>First trace the bright line, column by column, with a path that is not allowed to jump.</p>
+      </div>
+      <div class="stp">
+        <p>Then fit the four numbers. Each Gauss–Newton step linearizes the curve around the current guess and solves the normal equations</p>
+        $$J^{\top}J\,\Delta\mathbf{p} = J^{\top}\mathbf{r}.$$
+      </div>
+      <div class="stp">
+        <p>The error over speed and distance is a tilted valley: a faster, farther plane sounds a lot like a slower, closer one. That is why the fit uses the whole curve, not just its two ends.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="pca">
+    <div class="fig">
+      <canvas id="cvPca" aria-label="Hundreds of simulated flyover curves, their principal components, and a reconstruction"></canvas>
+      <div class="figbar">
+        <div class="slider"><label for="pcaK">components</label><input type="range" id="pcaK" min="1" max="6" step="1" value="1"><output id="pcaKout">1</output></div>
+        <span class="figcap" id="capPca"></span>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>Flyovers live in a small subspace</h2>
+        <p>Simulate hundreds of flyovers with random speeds and distances, and line them up at closest approach.</p>
+      </div>
+      <div class="stp">
+        <p>PCA finds that three directions explain nearly all of the variation between them.</p>
+      </div>
+      <div class="stp">
+        <p>So a flyover is about three numbers plus noise, and a four-parameter fit stays well posed even when the line is faint. Add components and the curve rebuilds.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="locate">
+    <div class="fig">
+      <canvas id="cvLoc" aria-label="A simulated map with flight tracks, filtered tracks, and the search score over every map point"></canvas>
+      <div class="figbar"><span id="locHint">Click the map to move the recorder.</span><span class="figcap" id="capLoc"></span></div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>From a curve to a place</h2>
+        <p>The curve alone gives speed and distance. To get a place, add the recording's time and pull every public flight track that passed nearby.</p>
+      </div>
+      <div class="stp">
+        <p>Keep only the flights whose speed and timing match the fit.</p>
+      </div>
+      <div class="stp">
+        <p>Score every point on the map by how well the curve it would hear matches ours,</p>
+        $$J(\mathbf{p}) = \sum_t \big(f_{\text{meas}}(t) - f_{\text{pred}}(t;\mathbf{p})\big)^2.$$
+        <p>One flyover leaves two equally good spots, mirror images across the track.</p>
+      </div>
+      <div class="stp">
+        <p>A second flyover on a different track breaks the tie. Click the map to move the recorder and watch the search follow.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="outro">
+    <p>The first three steps need nothing but the audio, and the last only adds public flight data and a timestamp. That makes this worth a minute of discussion: who could misuse a tool that locates recordings, and what defenses exist?</p>
+    <p style="font-size:15px">Method after <a href="https://github.com/1337isnot1337/DOPPLERGEIST" target="_blank" rel="noopener">Dopplergeist</a>, an open implementation of aircraft Doppler geolocation. All audio, flights and maps here are synthetic.</p>
+  </div>
+</article>
+
+<script>
+'use strict';
+/* ================================================================
+   Shared core. Sections register FIG[name] = { draw(ctx, w, h, sec, dt), onStep(idx) }
+   and read the shared analysis state A. See SPEC.md.
+   ================================================================ */
+const TAU = Math.PI * 2, CS = 343, DUR = 60;
+const $ = (s, r = document) => r.querySelector(s);
+const KATEX_MACROS = {};
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const ease = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+/* ---------- colors from CSS tokens ---------- */
+const C = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['bg', 'panel', 'fg', 'muted', 'faint', 'line', 'accent', 'accent2', 'accent3', 'accent4', 'chip'])
+    C[k] = cs.getPropertyValue('--' + k).trim();
+  C.dark = cs.getPropertyValue('--dark').trim() === '1';
+}
+
+/* ---------- math formatting ---------- */
+function tex(s, display = false) {
+  if (window.katex) return katex.renderToString(s, { displayMode: display, throwOnError: false, macros: KATEX_MACROS });
+  return '<code>' + s.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</code>';
+}
+function renderMath(el) {
+  if (window.renderMathInElement) renderMathInElement(el, {
+    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+    macros: KATEX_MACROS, throwOnError: false,
+  });
+}
+function fmt(v, d = 2) { const r = +v.toFixed(d); return (Object.is(r, -0) ? 0 : r).toFixed(d); }
+
+/* ---------- random numbers ---------- */
+function mulberry32(a) {
+  return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function gauss(rnd) { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * rnd()); }
+
+/* ---------- physics: straight, constant-speed flyover ---------- */
+// radial speed (positive when the gap is opening) and the pitch the listener hears
+const vrad = (t, v, d, tc) => { const s = v * (t - tc); return v * s / Math.sqrt(d * d + s * s); };
+const fheard = (t, p) => p.f0 * CS / (CS + vrad(t, p.v, p.d, p.tc));
+
+/* ---------- synthetic recording ---------- */
+// engine tone with three harmonics, louder near closest approach, plus white noise and optional 60/120/180 Hz hum
+function synth(P, fs) {
+  const n = Math.round(DUR * fs), x = new Float32Array(n), rnd = mulberry32(P.seed);
+  const amps = [1, 0.5, 0.3, 0.18];
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / fs, f = fheard(t, P);
+    ph += TAU * f / fs; if (ph > TAU) ph -= TAU;
+    const s = P.v * (t - P.tc), r = Math.sqrt(P.d * P.d + s * s), env = (P.d + 400) / (r + 400);
+    let y = 0;
+    for (let h = 0; h < 4; h++) if ((h + 1) * f < 0.45 * fs) y += amps[h] * Math.sin((h + 1) * ph);
+    y *= 0.3 * env;
+    if (P.hum) y += 0.06 * Math.sin(TAU * 60 * t) + 0.045 * Math.sin(TAU * 120 * t + 1) + 0.03 * Math.sin(TAU * 180 * t + 2);
+    y += P.noise * 0.25 * gauss(rnd);
+    x[i] = y;
+  }
+  return x;
+}
+
+/* ---------- FFT and STFT ---------- */
+function fft(re, im) {   // in place, radix 2
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -TAU / len, wr = Math.cos(ang), wi = Math.sin(ang), half = len >> 1;
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let j = 0; j < half; j++) {
+        const a = i + j, b = a + half;
+        const vr = re[b] * cr - im[b] * ci, vi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - vr; im[b] = im[a] - vi; re[a] += vr; im[a] += vi;
+        const nc = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nc;
+      }
+    }
+  }
+}
+// Spectrogram in dB. Returns S[m*nb + b] for frame m, bin b; bin b sits at f0 + b*df Hz.
+function stft(x, fs, T, o = {}) {
+  const fmin = o.fmin ?? 40, fmax = o.fmax ?? 450, frames = o.frames ?? 240, win = o.window ?? 'hann';
+  const L = Math.max(8, Math.round(T * fs));
+  let NF = 1; while (NF < Math.max(L, fs)) NF <<= 1;
+  const hop = (x.length - L) / (frames - 1);
+  const kmin = Math.ceil(fmin * NF / fs), kmax = Math.floor(fmax * NF / fs), nb = kmax - kmin + 1;
+  const w = new Float64Array(L);
+  for (let n = 0; n < L; n++) w[n] = win === 'rect' ? 1 : 0.5 - 0.5 * Math.cos(TAU * n / (L - 1));
+  const re = new Float64Array(NF), im = new Float64Array(NF);
+  const S = new Float32Array(frames * nb), times = new Float64Array(frames);
+  for (let m = 0; m < frames; m++) {
+    const s0 = Math.round(m * hop);
+    re.fill(0); im.fill(0);
+    for (let n = 0; n < L; n++) re[n] = x[s0 + n] * w[n];
+    fft(re, im);
+    for (let b = 0; b < nb; b++) { const k = kmin + b; S[m * nb + b] = 10 * Math.log10(re[k] * re[k] + im[k] * im[k] + 1e-9); }
+    times[m] = (s0 + L / 2) / fs;
+  }
+  return { S, nf: frames, nb, times, f0: kmin * fs / NF, df: fs / NF, T, fs, L, NF, hop: hop / fs };
+}
+const binF = (spec, b) => spec.f0 + b * spec.df;
+// subtract each frequency's median over time
+function medianRemove(spec) {
+  const { S, nf, nb } = spec, out = new Float32Array(S.length), col = new Float32Array(nf);
+  for (let b = 0; b < nb; b++) {
+    for (let m = 0; m < nf; m++) col[m] = S[m * nb + b];
+    const sorted = Float32Array.from(col).sort(), med = sorted[nf >> 1];
+    for (let m = 0; m < nf; m++) out[m * nb + b] = S[m * nb + b] - med;
+  }
+  return out;
+}
+
+/* ---------- tracing the line: bounded-slope Viterbi ---------- */
+function viterbi(M, spec, fa, fb, maxStep = 3, lam = 0.6) {
+  const { nf, nb } = spec;
+  const b0 = Math.max(1, Math.round((fa - spec.f0) / spec.df)), b1 = Math.min(nb - 2, Math.round((fb - spec.f0) / spec.df)), K = b1 - b0 + 1;
+  let prev = new Float64Array(K), cur = new Float64Array(K);
+  const bp = new Int16Array(nf * K);
+  for (let j = 0; j < K; j++) prev[j] = M[b0 + j];
+  for (let m = 1; m < nf; m++) {
+    for (let j = 0; j < K; j++) {
+      let best = -Infinity, arg = j;
+      for (let d = -maxStep; d <= maxStep; d++) {
+        const q = j + d; if (q < 0 || q >= K) continue;
+        const sc = prev[q] - lam * Math.abs(d); if (sc > best) { best = sc; arg = q; }
+      }
+      cur[j] = M[m * nb + b0 + j] + best; bp[m * K + j] = arg;
+    }
+    [prev, cur] = [cur, prev];
+  }
+  let j = 0; for (let q = 1; q < K; q++) if (prev[q] > prev[j]) j = q;
+  const t = new Float64Array(nf), f = new Float64Array(nf);
+  for (let m = nf - 1; m >= 0; m--) {
+    const b = b0 + j, y0 = M[m * nb + b - 1], y1 = M[m * nb + b], y2 = M[m * nb + b + 1];
+    const den = y0 - 2 * y1 + y2, off = den < 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (y0 - y2) / den)) : 0;   // parabolic refinement
+    t[m] = spec.times[m]; f[m] = binF(spec, b + off);
+    if (m > 0) j = bp[m * K + j];
+  }
+  return { t, f };
+}
+
+/* ---------- least squares: damped Gauss-Newton on (f0, v, d, tc) ---------- */
+const P_NAMES = ['f0', 'v', 'd', 'tc'];
+const toP = a => ({ f0: a[0], v: a[1], d: a[2], tc: a[3] });
+function solve4(A, b) {   // Gaussian elimination with partial pivoting
+  const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]];
+    if (Math.abs(M[c][c]) < 1e-14) return null;
+    for (let r = c + 1; r < n; r++) { const k = M[r][c] / M[c][c]; for (let q = c; q <= n; q++) M[r][q] -= k * M[c][q]; }
+  }
+  const x = new Array(n).fill(0);
+  for (let r = n - 1; r >= 0; r--) { let s = M[r][n]; for (let q = r + 1; q < n; q++) s -= M[r][q] * x[q]; x[r] = s / M[r][r]; }
+  return x;
+}
+function costOf(t, f, p) { let s = 0; for (let i = 0; i < t.length; i++) { const r = f[i] - fheard(t[i], p); s += r * r; } return s; }
+// returns { p, hist: [{p, cost}], rmse }
+function lmFit(t, f, p0, iters = 40) {
+  let a = [p0.f0, p0.v, p0.d, p0.tc], lam = 1e-3, cost = costOf(t, f, toP(a));
+  const hist = [{ p: toP(a), cost }], n = t.length;
+  const clampP = q => { q[1] = Math.min(330, Math.max(1, q[1])); q[2] = Math.max(1, q[2]); q[0] = Math.max(1, q[0]); return q; };
+  for (let it = 0; it < iters; it++) {
+    const JtJ = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], Jtr = [0, 0, 0, 0];
+    const h = a.map(v => 1e-5 * Math.max(Math.abs(v), 1));
+    for (let i = 0; i < n; i++) {
+      const base = fheard(t[i], toP(a)), r = f[i] - base, g = [0, 0, 0, 0];
+      for (let j = 0; j < 4; j++) { const b = a.slice(); b[j] += h[j]; g[j] = (fheard(t[i], toP(b)) - base) / h[j]; }
+      for (let j = 0; j < 4; j++) { Jtr[j] += g[j] * r; for (let k = 0; k < 4; k++) JtJ[j][k] += g[j] * g[k]; }
+    }
+    let improved = false;
+    for (let tries = 0; tries < 8 && !improved; tries++) {
+      const Am = JtJ.map((row, j) => row.map((v, k) => (j === k ? v * (1 + lam) : v)));
+      const dlt = solve4(Am, Jtr); if (!dlt) { lam *= 10; continue; }
+      const trial = clampP(a.map((v, j) => v + dlt[j])), c2 = costOf(t, f, toP(trial));
+      if (c2 < cost) { a = trial; cost = c2; lam = Math.max(1e-7, lam / 3); improved = true; } else lam *= 4;
+    }
+    hist.push({ p: toP(a), cost });
+    if (!improved) break;
+  }
+  return { p: toP(a), hist, rmse: Math.sqrt(cost / n) };
+}
+// a rough first guess from the traced line: the two plateaus give f0 and v, the slope at the middle gives d
+function initialGuess(t, f) {
+  const n = t.length, k = Math.max(3, Math.round(n * 0.08));
+  const med = arr => { const s = Float64Array.from(arr).sort(); return s[s.length >> 1]; };
+  const fhi = med(f.slice(0, k)), flo = med(f.slice(n - k));
+  const f0 = 2 * fhi * flo / (fhi + flo), v = Math.max(5, CS * (fhi - flo) / (fhi + flo));
+  let tc = t[n >> 1];
+  for (let i = 1; i < n; i++) if ((f[i - 1] - f0) * (f[i] - f0) <= 0) { const u = (f0 - f[i - 1]) / (f[i] - f[i - 1] || 1); tc = t[i - 1] + u * (t[i] - t[i - 1]); break; }
+  let sx = 0, sy = 0, sxx = 0, sxy = 0, cnt = 0;
+  for (let i = 0; i < n; i++) if (Math.abs(t[i] - tc) < 3) { sx += t[i]; sy += f[i]; sxx += t[i] * t[i]; sxy += t[i] * f[i]; cnt++; }
+  const slope = cnt > 2 ? (cnt * sxy - sx * sy) / (cnt * sxx - sx * sx) : -1;
+  const d = Math.min(8000, Math.max(50, f0 * v * v / (CS * Math.max(1e-3, -slope))));
+  return { f0, v, d, tc };
+}
+
+/* ---------- spectrogram images ---------- */
+const CMAP = [[0, 0, 4], [31, 12, 72], [85, 15, 109], [136, 34, 106], [186, 54, 85], [227, 89, 51], [249, 140, 10], [249, 201, 50], [252, 255, 164]];
+function cmap(u) {
+  u = clamp01(u); const s = u * (CMAP.length - 1), i = Math.min(CMAP.length - 2, Math.floor(s)), f = s - i, a = CMAP[i], b = CMAP[i + 1];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+function pct(M, q) {
+  const n = Math.min(M.length, 6000), step = M.length / n, s = new Float32Array(n);
+  for (let i = 0; i < n; i++) s[i] = M[Math.floor(i * step)];
+  s.sort(); return s[Math.min(n - 1, Math.floor(q * n))];
+}
+// offscreen canvas, one pixel per (frame, bin); low frequencies at the bottom
+function specCanvas(M, spec, lo, hi, maxFrame = Infinity) {
+  const { nf, nb } = spec, cv = document.createElement('canvas'); cv.width = nf; cv.height = nb;
+  const g = cv.getContext('2d'), img = g.createImageData(nf, nb), d = img.data;
+  lo = lo ?? pct(M, 0.5); hi = hi ?? pct(M, 0.999);
+  for (let m = 0; m < nf; m++) for (let b = 0; b < nb; b++) {
+    const k = ((nb - 1 - b) * nf + m) * 4;
+    if (m > maxFrame) { d[k + 3] = 0; continue; }
+    const [r, gg, bb] = cmap((M[m * nb + b] - lo) / (hi - lo));
+    d[k] = r; d[k + 1] = gg; d[k + 2] = bb; d[k + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  return cv;
+}
+// map between (time, frequency) and a drawing rectangle {x, y, w, h}
+function specView(spec, rect, fLo, fHi) {
+  const t0 = spec.times[0] - spec.hop / 2, t1 = spec.times[spec.nf - 1] + spec.hop / 2;
+  const fa = fLo ?? spec.f0 - spec.df / 2, fb = fHi ?? spec.f0 + (spec.nb - 0.5) * spec.df;
+  return {
+    t0, t1, fa, fb, ...rect,
+    X: t => rect.x + (t - t0) / (t1 - t0) * rect.w,
+    Y: f => rect.y + rect.h - (f - fa) / (fb - fa) * rect.h,
+  };
+}
+// draw a spectrogram image into rect, optionally cropped to [fLo, fHi], with light axes
+function drawSpec(ctx, img, spec, rect, o = {}) {
+  const sv = specView(spec, rect, o.fLo, o.fHi);
+  const by0 = (sv.fa - (spec.f0 - spec.df / 2)) / spec.df, by1 = (sv.fb - (spec.f0 - spec.df / 2)) / spec.df;
+  ctx.save(); ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(img, 0, spec.nb - by1, spec.nf, by1 - by0, rect.x, rect.y, rect.w, rect.h);
+  ctx.restore();
+  if (o.axes !== false) {
+    ctx.font = `11px ${SANS}`; ctx.fillStyle = C.muted; ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    const fstep = (sv.fb - sv.fa) > 250 ? 100 : (sv.fb - sv.fa) > 100 ? 50 : 20;
+    ctx.textAlign = 'right';
+    for (let f = Math.ceil(sv.fa / fstep) * fstep; f <= sv.fb; f += fstep) { const y = sv.Y(f); ctx.fillText(String(f), rect.x - 5, y + 4); ctx.beginPath(); ctx.moveTo(rect.x - 3, y); ctx.lineTo(rect.x, y); ctx.stroke(); }
+    ctx.textAlign = 'center';
+    for (let t = 0; t <= DUR; t += 10) { const x = Math.max(rect.x, Math.min(rect.x + rect.w, sv.X(t))); if (Math.abs(x - sv.X(t)) > 12) continue; ctx.fillText(t + ' s', x, rect.y + rect.h + 14); }
+    if (o.ylabel !== false) { ctx.save(); ctx.translate(rect.x - 34, rect.y + rect.h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('Hz', 0, 0); ctx.restore(); }
+  }
+  return sv;
+}
+
+/* ---------- canvas helpers ---------- */
+const SANS = '"IBM Plex Sans", system-ui, -apple-system, sans-serif', MONO = '"IBM Plex Mono", ui-monospace, monospace';
+function fitCanvas(cv) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), r = cv.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function makeView(x0, x1, y0, y1, w, h, pad = 24, ox = 0, oy = 0) {
+  const s = Math.min((w - 2 * pad) / Math.max(1e-9, x1 - x0), (h - 2 * pad) / Math.max(1e-9, y1 - y0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  return { s, X: x => ox + w / 2 + (x - cx) * s, Y: y => oy + h / 2 - (y - cy) * s };
+}
+function arrow(ctx, x0, y0, x1, y1, color, lw = 2, head = 9) {
+  ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  const L = Math.hypot(x1 - x0, y1 - y0), hd = Math.min(head, L * 0.45), ux = (x1 - x0) / (L || 1), uy = (y1 - y0) / (L || 1);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * hd * 0.8, y1 - uy * hd * 0.8); ctx.stroke();
+  if (L > 2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux * hd - uy * hd * 0.45, y1 - uy * hd + ux * hd * 0.45); ctx.lineTo(x1 - ux * hd + uy * hd * 0.45, y1 - uy * hd - ux * hd * 0.45); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function dot(ctx, x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function ring(ctx, x, y, r, color, lw = 2) { ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); }
+function label(ctx, text, x, y, color, align = 'left', size = 12, weight = '', font = SANS) {
+  ctx.font = `${weight} ${size}px ${font}`; ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(text, x, y);
+}
+function plane(ctx, x, y, ang, size, color) {   // small plane glyph pointing along ang (screen radians)
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = color;
+  const s = size;
+  ctx.beginPath();
+  ctx.moveTo(s, 0); ctx.lineTo(-s * 0.6, -s * 0.18); ctx.lineTo(-s * 0.7, 0); ctx.lineTo(-s * 0.6, s * 0.18); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(s * 0.15, 0); ctx.lineTo(-s * 0.2, -s * 0.75); ctx.lineTo(-s * 0.35, -s * 0.75); ctx.lineTo(-s * 0.15, 0); ctx.lineTo(-s * 0.35, s * 0.75); ctx.lineTo(-s * 0.2, s * 0.75); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-s * 0.45, 0); ctx.lineTo(-s * 0.7, -s * 0.3); ctx.lineTo(-s * 0.78, -s * 0.3); ctx.lineTo(-s * 0.65, 0); ctx.lineTo(-s * 0.78, s * 0.3); ctx.lineTo(-s * 0.7, s * 0.3); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function listener(ctx, x, y, color, text) {
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x - 7, y + 5); ctx.lineTo(x + 7, y + 5); ctx.closePath(); ctx.fill();
+  if (text) label(ctx, text, x + 11, y + 4, color, 'left', 13, '600');
+}
+
+/* ================================================================
+   Shared analysis state: the flyover set up in the tool
+   ================================================================ */
+const DMIN = 150, DMAX = 3000;
+const dFromSlider = u => Math.round(DMIN * Math.pow(DMAX / DMIN, u));
+const sliderFromD = d => Math.log(d / DMIN) / Math.log(DMAX / DMIN);
+const A = {
+  P: { v: 92, d: dFromSlider(0.5), f0: 130, tc: 30, noise: 0.5, hum: true, seed: 7 },
+  fs: 2000, T: 0.8, version: 0,
+  x: null, spec: null, clean: null, ridge: null, fit: null, img: null,
+};
+function rebuild() {
+  A.x = synth(A.P, A.fs);
+  A.spec = stft(A.x, A.fs, A.T, { fmin: 40, fmax: 450, frames: 240 });
+  A.clean = medianRemove(A.spec);
+  A.ridge = viterbi(A.clean, A.spec, 55, 290);
+  A.fit = lmFit(A.ridge.t, A.ridge.f, initialGuess(A.ridge.t, A.ridge.f));
+  A.img = specCanvas(A.spec.S, A.spec);
+  A.version++;
+  updateReadout();
+}
+let rebuildQueued = false;
+function queueRebuild() { if (!rebuildQueued) { rebuildQueued = true; requestAnimationFrame(() => { rebuildQueued = false; rebuild(); }); } }
+
+/* ---------- the tool ---------- */
+const TOOL = { t: 0, showFit: true };
+let AC = null, SRC = null, AStart = 0;
+function stopAudio() { if (SRC) { try { SRC.stop(); } catch (e) { /* already stopped */ } SRC = null; } $('#playBtn').textContent = '▶ Play the flyover'; }
+function playAudio() {
+  if (SRC) { stopAudio(); return; }
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const fsA = 8000, y = synth(A.P, fsA);
+    let pk = 1e-9; for (let i = 0; i < y.length; i++) pk = Math.max(pk, Math.abs(y[i]));
+    for (let i = 0; i < y.length; i++) y[i] *= 0.85 / pk;
+    const buf = AC.createBuffer(1, y.length, fsA); buf.copyToChannel(y, 0);
+    SRC = AC.createBufferSource(); SRC.buffer = buf; SRC.connect(AC.destination);
+    SRC.onended = () => { if (SRC) stopAudio(); };
+    AStart = AC.currentTime; SRC.start(); TOOL.t = 0;
+    $('#playBtn').textContent = '■ Stop';
+  } catch (e) { $('#fitNote').textContent = 'This browser could not play audio.'; }
+}
+function updateReadout() {
+  const P = A.P, F = A.fit.p;
+  const rows = [
+    ['speed v', `${P.v} m/s`, `${fmt(F.v, 1)} m/s`],
+    ['closest distance d', `${P.d} m`, `${Math.round(F.d)} m`],
+    ['engine pitch f₀', `${P.f0} Hz`, `${fmt(F.f0, 1)} Hz`],
+    ['closest at t_cpa', `${P.tc.toFixed(1)} s`, `${fmt(F.tc, 2)} s`],
+  ];
+  $('#fitRows').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="fitv">${r[2]}</td></tr>`).join('');
+  $('#fitNote').textContent = `Fit error ${fmt(A.fit.rmse, 2)} Hz RMS over ${A.ridge.t.length} traced points.`;
+}
+function drawTool(dt) {
+  const { ctx, w, h } = fitCanvas($('#stage'));
+  if (!A.spec) return;
+  if (SRC && AC) TOOL.t = Math.min(DUR, AC.currentTime - AStart); else TOOL.t = (TOOL.t + dt) % DUR;
+  const t = TOOL.t, P = A.P;
+  // top view on the left
+  const tw = Math.min(w * 0.32, 380), pad = 18;
+  const half = Math.max(P.v * DUR / 2, 1.3 * P.d);
+  const sc = Math.min((tw - 2 * pad) / (2 * half), (h * 0.55) / (P.d * 1.5));
+  const cx = tw / 2, ty = h * 0.3, X = x => cx + x * sc, Y = y => ty - y * sc;
+  label(ctx, 'top view', pad, 24, C.muted, 'left', 12, '600');
+  ctx.setLineDash([5, 5]); ctx.strokeStyle = C.faint; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad, Y(0)); ctx.lineTo(tw - pad, Y(0)); ctx.stroke(); ctx.setLineDash([]);
+  const px = P.v * (t - P.tc), lx = X(0), ly = Y(-P.d);
+  ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(X(0), Y(0)); ctx.stroke();
+  label(ctx, `d = ${P.d} m`, lx + 6, (ly + Y(0)) / 2, C.muted, 'left', 12);
+  ctx.globalAlpha = 0.5; ctx.strokeStyle = C.accent; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(X(px), Y(0)); ctx.stroke(); ctx.globalAlpha = 1;
+  if (X(px) > pad - 10 && X(px) < tw - pad + 10) plane(ctx, X(px), Y(0), 0, 13, C.fg);
+  listener(ctx, lx, ly, C.accent2, 'you');
+  const fNow = fheard(t, P);
+  label(ctx, `${P.v} m/s →`, pad, Y(0) - 12, C.muted, 'left', 12);
+  const ry = Math.min(h - 60, ly + 70);
+  label(ctx, `heard pitch now`, pad, ry, C.muted, 'left', 12);
+  label(ctx, `${fmt(fNow, 1)} Hz`, pad, ry + 26, C.fg, 'left', 22, '600', MONO);
+  label(ctx, `engine ${P.f0} Hz · t = ${t.toFixed(1)} s`, pad, ry + 46, C.muted, 'left', 12);
+  // spectrogram on the right
+  const rect = { x: tw + 44, y: 30, w: w - tw - 60, h: h - 58 };
+  label(ctx, 'spectrogram of the recording', rect.x, 20, C.muted, 'left', 12, '600');
+  const sv = drawSpec(ctx, A.img, A.spec, rect);
+  if (TOOL.showFit) {
+    const R = A.ridge;
+    for (let i = 0; i < R.t.length; i += 2) dot(ctx, sv.X(R.t[i]), sv.Y(R.f[i]), 1.6, 'rgba(255,255,255,0.85)');
+    ctx.strokeStyle = '#4fd1ff'; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (let i = 0; i <= 300; i++) { const tt = i / 300 * DUR, x = sv.X(tt), y = sv.Y(fheard(tt, A.fit.p)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sv.X(t), rect.y); ctx.lineTo(sv.X(t), rect.y + rect.h); ctx.stroke();
+}
+
+/* ================================================================
+   Scroll engine (same as Fourier Circles)
+   ================================================================ */
+const SECS = [], FIG = {};
+function setupScrolly() {
+  document.querySelectorAll('.scrolly').forEach(el => {
+    SECS.push({ el, name: el.dataset.sec, cv: el.querySelector('canvas'), steps: [...el.querySelectorAll('.stp')], idx: -1, sp: 0, visible: false });
+  });
+}
+function updateScroll() {
+  const vh = window.innerHeight, line = vh * 0.55;
+  for (const sec of SECS) {
+    const r = sec.el.getBoundingClientRect();
+    sec.visible = r.bottom > 0 && r.top < vh;
+    if (!sec.visible && sec.idx >= 0) continue;
+    const tops = sec.steps.map(s => s.getBoundingClientRect().top);
+    let idx = 0; for (let i = 0; i < tops.length; i++) if (tops[i] < line) idx = i;
+    const end = idx < tops.length - 1 ? tops[idx + 1] : Math.max(tops[idx] + 1, r.bottom - vh * 0.6);
+    sec.sp = clamp01((line - tops[idx]) / Math.max(1, end - tops[idx]));
+    if (idx !== sec.idx) {
+      sec.idx = idx; sec.steps.forEach((s, i) => s.classList.toggle('on', i === idx));
+      FIG[sec.name] && FIG[sec.name].onStep && FIG[sec.name].onStep(idx);
+    }
+  }
+}
+
+/* ================================================================
+   Section figures (inserted at build time from src/sections/*.js)
+   ================================================================ */
+/* ---- 10_doppler.js ---- */
+/* ---------------- Doppler: wavefronts from a moving source ---------------- */
+const DOP = { t: 0, x: null, u: 0, manual: null, crests: [], lastEmit: -1, shownU: -1 };
+FIG.doppler = {
+  init() {
+    $('#dopV').addEventListener('input', e => { DOP.manual = +e.target.value; });
+    $('#dopVout').style.whiteSpace = 'nowrap';
+  },
+  onStep() { DOP.manual = null; },
+  draw(ctx, w, h, sec, dt) {
+    const cpx = Math.max(90, w * 0.17), period = 0.3;            // crest speed in px/s, emission period in s
+    const target = DOP.manual ?? (sec.idx === 0 ? 0 : sec.idx === 1 ? 0.6 * ease(clamp01(sec.sp * 1.6)) : 0.6);
+    DOP.u += (target - DOP.u) * (1 - Math.exp(-dt * 5));
+    if (Math.abs(DOP.u - target) < 1e-3) DOP.u = target;
+    if (DOP.manual === null && Math.abs(DOP.u - DOP.shownU) > 0.004) {
+      DOP.shownU = DOP.u; $('#dopV').value = DOP.u.toFixed(2);
+    }
+    $('#dopVout').textContent = `${DOP.u.toFixed(2)}c`;
+
+    const cy = h * 0.46, behindX = w * 0.07, aheadX = w * 0.93, margin = 40;
+    if (DOP.x === null) DOP.x = w * 0.5;
+    DOP.t += dt;
+    DOP.x += DOP.u * cpx * dt;
+    if (DOP.x > w + margin) DOP.x = -margin;
+    if (DOP.t - DOP.lastEmit >= period) { DOP.lastEmit = DOP.t; DOP.crests.push({ x: DOP.x, y: cy, t0: DOP.t }); }
+    const rmax = Math.hypot(w, h);
+    DOP.crests = DOP.crests.filter(c => (DOP.t - c.t0) * cpx < rmax);
+
+    // crests
+    ctx.lineWidth = 1.4;
+    for (const c of DOP.crests) {
+      const r = (DOP.t - c.t0) * cpx;
+      ctx.globalAlpha = Math.max(0.08, 0.75 * (1 - r / (rmax * 0.8)));
+      ctx.strokeStyle = C.fg;
+      ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // text with a background patch so crests do not run through it
+    const tag = (text, x, y, color, size, weight, font) => {
+      ctx.font = `${weight || ''} ${size}px ${font || SANS}`;
+      const tw = ctx.measureText(text).width, x0 = x - tw / 2;
+      ctx.fillStyle = C.bg; ctx.globalAlpha = 0.88; ctx.fillRect(x0 - 6, y - size, tw + 12, size + 7); ctx.globalAlpha = 1;
+      label(ctx, text, x, y, color, 'center', size, weight, font);
+    };
+    // listeners
+    const lc = C.accent, ac = C.accent2;
+    const tri = (x, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, cy - 10); ctx.lineTo(x - 9, cy + 7); ctx.lineTo(x + 9, cy + 7); ctx.closePath(); ctx.fill(); };
+    tri(behindX, lc); tri(aheadX, ac);
+    tag('behind:', behindX, cy + 32, lc, 14, '600');
+    tag('lower pitch', behindX, cy + 50, lc, 14, '600');
+    tag('ahead:', aheadX, cy + 32, ac, 14, '600');
+    tag('higher pitch', aheadX, cy + 50, ac, 14, '600');
+
+    // source
+    dot(ctx, DOP.x, cy, 9, C.fg);
+    if (DOP.u > 0.02) arrow(ctx, DOP.x + 14, cy, DOP.x + 14 + 26 + 30 * DOP.u, cy, C.fg, 2, 8);
+
+    // readouts
+    const u = DOP.u, ahead = 1 / (1 - u), behind = 1 / (1 + u);
+    tag(u < 0.005 ? 'source at rest: every listener hears f₀' : `ahead hears ${ahead.toFixed(2)} f₀   ·   behind hears ${behind.toFixed(2)} f₀`,
+      w / 2, 30, C.fg, 15, '600');
+    tag('crests travel at c; source speed exaggerated so the bunching is visible', w / 2, h - 16, C.muted, 12);
+    if (sec.idx === 2 && DOP.manual === null) {
+      tag('car horn 425 Hz passing at 23 m/s (0.067 c):', w / 2, h - 70, C.muted, 13);
+      tag('425 · 343/320 = 455 Hz coming in   ·   425 · 343/366 = 398 Hz going away', w / 2, h - 46, C.fg, 14, '600', MONO);
+    }
+  },
+};
+
+/* ---- 20_stft.js ---- */
+// One DFT per chunk: waveform with the current chunk, that chunk's DFT, and the spectrogram filled up to it.
+(() => {
+  const ST = { key: -1, lo: 0, hi: 1, env: null, envW: 0, capKey: '' };
+
+  // min/max envelope of the waveform, one pair per pixel column
+  function envelope(x, cols) {
+    const mn = new Float32Array(cols), mx = new Float32Array(cols), per = x.length / cols;
+    for (let c = 0; c < cols; c++) {
+      let a = Infinity, b = -Infinity;
+      const i0 = Math.floor(c * per), i1 = Math.min(x.length, Math.floor((c + 1) * per));
+      for (let i = i0; i < i1; i++) { const v = x[i]; if (v < a) a = v; if (v > b) b = v; }
+      mn[c] = a; mx[c] = b;
+    }
+    return { mn, mx };
+  }
+
+  FIG.stft = {
+    draw(ctx, w, h, sec) {
+      if (!A.spec) return;
+      const spec = A.spec, nf = spec.nf, nb = spec.nb;
+      if (ST.key !== A.version) { ST.key = A.version; ST.lo = pct(spec.S, 0.5); ST.hi = pct(spec.S, 0.999); ST.env = null; ST.capKey = ''; }
+      const m = sec.idx === 0 ? 0 : sec.idx === 1 ? Math.min(nf - 1, Math.floor(clamp01(sec.sp * 1.15) * (nf - 1))) : nf - 1;
+
+      // layout
+      const left = 52, right = 14;
+      const wave = { x: left, y: 26, w: w - left - right, h: Math.max(60, h * 0.15) };
+      const top2 = wave.y + wave.h + 46, bottom = h - 26;
+      const dft = { x: left, y: top2, w: Math.max(110, (w - left - right) * 0.2), h: bottom - top2 };
+      const sp = { x: dft.x + dft.w + 52, y: top2, w: w - right - (dft.x + dft.w + 52), h: bottom - top2 };
+
+      // waveform strip with the current chunk
+      const cols = Math.max(50, Math.round(wave.w));
+      if (!ST.env || ST.envW !== cols) { ST.env = envelope(A.x, cols); ST.envW = cols; }
+      let pk = 1e-9; for (let c = 0; c < cols; c++) pk = Math.max(pk, Math.abs(ST.env.mn[c]), Math.abs(ST.env.mx[c]));
+      const mid = wave.y + wave.h / 2, amp = wave.h / 2 / pk;
+      const hopS = (A.x.length - spec.L) / (nf - 1), s0 = Math.round(m * hopS);
+      const cx0 = wave.x + s0 / A.x.length * wave.w, cx1 = wave.x + (s0 + spec.L) / A.x.length * wave.w;
+      ctx.fillStyle = C.accent2; ctx.globalAlpha = 0.18; ctx.fillRect(cx0, wave.y - 4, Math.max(2, cx1 - cx0), wave.h + 8); ctx.globalAlpha = 1;
+      ctx.strokeStyle = C.fg; ctx.lineWidth = 1; ctx.beginPath();
+      for (let c = 0; c < cols; c++) { const X = wave.x + c + 0.5; ctx.moveTo(X, mid - ST.env.mx[c] * amp); ctx.lineTo(X, mid - ST.env.mn[c] * amp); }
+      ctx.stroke();
+      ctx.strokeStyle = C.accent2; ctx.lineWidth = 1.6; ctx.strokeRect(cx0, wave.y - 4, Math.max(2, cx1 - cx0), wave.h + 8);
+      label(ctx, 'x[n]', left - 10, mid + 4, C.fg, 'right', 14, '600', MONO);
+      label(ctx, `chunk m = ${m}`, cx0, wave.y - 10, C.accent2, cx0 > w * 0.75 ? 'right' : 'left', 13, '600');
+
+      // spectrogram, uncovered up to frame m
+      const sv = drawSpec(ctx, A.img, spec, sp);
+      const xm = sv.X(spec.times[m] + spec.hop / 2);
+      if (m < nf - 1) { ctx.fillStyle = C.bg; ctx.fillRect(xm, sp.y - 1, sp.x + sp.w - xm + 1, sp.h + 2); ctx.strokeStyle = C.line; ctx.strokeRect(sp.x, sp.y, sp.w, sp.h); }
+      ctx.strokeStyle = C.accent2; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sv.X(spec.times[m]), sp.y); ctx.lineTo(sv.X(spec.times[m]), sp.y + sp.h); ctx.stroke();
+      label(ctx, 'spectrogram: each column is one chunk’s DFT', sp.x, sp.y - 10, C.muted, 'left', 12.5);
+
+      // the DFT of this chunk, sharing the spectrogram's frequency axis
+      const dbLo = ST.lo - 12, dbHi = ST.hi + 4, DX = db => dft.x + (db - dbLo) / (dbHi - dbLo) * dft.w;
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(dft.x, dft.y, dft.w, dft.h);
+      ctx.strokeStyle = C.accent2; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let b = 0; b < nb; b++) {
+        const X = DX(Math.max(dbLo, spec.S[m * nb + b])), Y = sv.Y(binF(spec, b));
+        b ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+      }
+      ctx.stroke();
+      ctx.font = `11px ${SANS}`; ctx.fillStyle = C.muted; ctx.textAlign = 'right';
+      for (let f = 100; f <= 400; f += 100) ctx.fillText(String(f), dft.x - 5, sv.Y(f) + 4);
+      label(ctx, 'Hz', dft.x - 34, dft.y + dft.h / 2, C.muted, 'center', 11);
+      label(ctx, 'DFT of this chunk', dft.x, dft.y - 10, C.muted, 'left', 12.5);
+      label(ctx, '|X(m,k)| in dB →', dft.x + dft.w, dft.y + dft.h + 15, C.muted, 'right', 11);
+
+      // passage 2: name what we are looking at
+      if (sec.idx === 2) {
+        const tl = 12, fl = fheard(tl, A.P);
+        label(ctx, 'the plane', sv.X(tl), sv.Y(fl) - 9, '#ffffff', 'left', 13, '600');
+        if (A.P.hum) for (const f of [60, 120, 180]) label(ctx, `hum ${f} Hz`, sp.x + sp.w - 8, sv.Y(f) - 5, '#ffffff', 'right', 12, '600');
+      }
+
+      const capKey = A.version + ':' + m;
+      if (ST.capKey !== capKey) {
+        ST.capKey = capKey;
+        $('#capStft').textContent = `chunk L = ${spec.T.toFixed(2)} s (${spec.L} samples), Hann window, hop H = ${spec.hop.toFixed(2)} s, frame m = ${m} of ${nf - 1}`;
+      }
+    },
+  };
+})();
+
+/* ---- 30_window.js ---- */
+// Window length trades frequency resolution against time resolution, plus the window's own frequency response.
+(() => {
+  const T_MIN = 0.1, T_MAX = 6;
+  const tFromU = u => T_MIN * Math.pow(T_MAX / T_MIN, u);
+  const uFromT = T => Math.log(T / T_MIN) / Math.log(T_MAX / T_MIN);
+  const WN = { manual: null, key: '', spec: null, img: null, reqKey: '', reqAt: 0, ms: 0, capKey: '', shownT: -1 };
+
+  const sweepRate = () => A.P.f0 * A.P.v * A.P.v / (CS * A.P.d);   // Hz/s at closest approach
+  const bestT = () => Math.min(T_MAX, Math.max(T_MIN, 1 / Math.sqrt(sweepRate())));
+  // continuous-time window responses (normalized), T = window length in seconds
+  const sinc = x => (Math.abs(x) < 1e-9 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x));
+  const Wrect = (f, T) => Math.abs(sinc(f * T));
+  const Whann = (f, T) => Math.abs(0.5 * sinc(f * T) + 0.25 * sinc(f * T - 1) + 0.25 * sinc(f * T + 1)) / 0.5;
+  const db = v => Math.max(-90, 20 * Math.log10(v + 1e-12));
+
+  FIG.window = {
+    init() {
+      $('#winT').addEventListener('input', e => { WN.manual = tFromU(+e.target.value); });
+    },
+    onStep() { WN.manual = null; },
+    draw(ctx, w, h, sec) {
+      if (!A.x) return;
+      const T = +(WN.manual ?? (sec.idx === 0 ? 0.12 : sec.idx === 1 ? 5 : bestT())).toFixed(3);
+      if (T !== WN.shownT) {
+        WN.shownT = T; $('#winTout').textContent = `${T.toFixed(2)}\u00a0s`;
+        if (WN.manual == null) $('#winT').value = uFromT(T);
+      }
+      // recompute the spectrogram for this T; while dragging, wait until T has held still for 150 ms
+      const key = A.version + ':' + T, now = performance.now();
+      if (key !== WN.key) {
+        if (key !== WN.reqKey) { WN.reqKey = key; WN.reqAt = now; }
+        if (!WN.spec || WN.manual == null || now - WN.reqAt > 150) {
+          const t0 = performance.now();
+          WN.spec = stft(A.x, A.fs, T, { fmin: 40, fmax: 450, frames: 160 });
+          WN.img = specCanvas(WN.spec.S, WN.spec);
+          WN.ms = performance.now() - t0; WN.key = key;
+        }
+      }
+      const spec = WN.spec, P = A.P;
+      const fLo = Math.max(42, P.f0 * CS / (CS + P.v) - 22), fHi = Math.min(445, P.f0 * CS / (CS - P.v) + 22);
+
+      // main spectrogram, cropped to the fundamental
+      const inW = Math.min(300, Math.max(200, w * 0.3));
+      const rect = { x: 50, y: 28, w: w - inW - 50 - 46, h: h - 28 - 26 };
+      drawSpec(ctx, WN.img, spec, rect, { fLo, fHi });
+      if (WN.key !== key) label(ctx, 'computing…', rect.x + rect.w - 8, rect.y + 18, '#ffffff', 'right', 13, '600');
+      const alpha = sweepRate();
+      label(ctx, `T = ${T.toFixed(2)} s:  frequency blur ≈ 1/T = ${fmt(1 / T, 2)} Hz,  sweep smear ≈ αT = ${fmt(alpha * T, 2)} Hz`, rect.x, rect.y - 10, C.fg, 'left', 13, '600');
+
+      // inset: |W(f)| for Hann and rectangular windows of length T
+      const ins = { x: rect.x + rect.w + 46, y: rect.y + 24, w: inW - 10, h: Math.min(260, rect.h * 0.45) };
+      const span = 4 / T, X = f => ins.x + (f + span) / (2 * span) * ins.w, Y = d => ins.y + (-d) / 80 * ins.h;
+      label(ctx, 'one bin’s frequency response', ins.x, ins.y - 12, C.muted, 'left', 12.5);
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(ins.x, ins.y, ins.w, ins.h);
+      ctx.font = `11px ${SANS}`; ctx.fillStyle = C.muted; ctx.textAlign = 'right';
+      for (let d = 0; d >= -80; d -= 20) { ctx.fillText(String(d), ins.x - 4, Y(d) + 4); }
+      ctx.textAlign = 'center';
+      for (const k of [-4, -2, 0, 2, 4]) ctx.fillText(k === 0 ? '0' : `${k > 0 ? '+' : '−'}${fmt(Math.abs(k) / T, Math.abs(k) / T < 10 ? 1 : 0)}`, X(k / T), ins.y + ins.h + 14);
+      label(ctx, 'Hz from bin center', ins.x + ins.w / 2, ins.y + ins.h + 28, C.muted, 'center', 11);
+      ctx.setLineDash([3, 4]);
+      for (const [d, col] of [[-13.3, C.muted], [-31.5, C.accent2]]) { ctx.strokeStyle = col; ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.moveTo(ins.x, Y(d)); ctx.lineTo(ins.x + ins.w, Y(d)); ctx.stroke(); }
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      ctx.save(); ctx.beginPath(); ctx.rect(ins.x, ins.y, ins.w, ins.h); ctx.clip();
+      for (const [fn, col, lw] of [[Wrect, C.muted, 1.4], [Whann, C.accent2, 2]]) {
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+        for (let i = 0; i <= 400; i++) { const f = -span + 2 * span * i / 400, yy = Y(db(fn(f, T))); i ? ctx.lineTo(X(f), yy) : ctx.moveTo(X(f), yy); }
+        ctx.stroke();
+      }
+      ctx.restore();
+      label(ctx, 'rectangular: −13 dB', ins.x, ins.y + ins.h + 48, C.muted, 'left', 12.5, '600');
+      label(ctx, 'Hann (used here): −31 dB', ins.x, ins.y + ins.h + 66, C.accent2, 'left', 12.5, '600');
+      label(ctx, `main lobe ≈ ±2/T = ±${fmt(2 / T, 2)} Hz`, ins.x, ins.y + ins.h + 84, C.muted, 'left', 12);
+
+      // sweep-rate balance readout
+      const by = ins.y + ins.h + 120;
+      label(ctx, 'sweep rate at closest approach', ins.x, by, C.muted, 'left', 12);
+      label(ctx, `α = f₀v²/(cd) = ${fmt(alpha, 2)} Hz/s`, ins.x, by + 20, C.fg, 'left', 13, '600', MONO);
+      label(ctx, `best T ≈ 1/√α = ${fmt(bestT(), 2)} s`, ins.x, by + 40, C.accent2, 'left', 13, '600', MONO);
+
+      const capKey = A.version + ':' + T;
+      if (WN.capKey !== capKey) {
+        WN.capKey = capKey;
+        $('#capWin').innerHTML = tex(String.raw`\Delta f \approx 1/T = ${fmt(1 / T, 2)}\text{ Hz},\quad \alpha = ${fmt(alpha, 2)}\text{ Hz/s},\quad T^{*} \approx 1/\sqrt{\alpha} = ${fmt(bestT(), 2)}\text{ s}`);
+      }
+    },
+  };
+})();
+
+/* ---- 40_hum.js ---- */
+// Hum is nearly rank one: raw spectrogram, rank-1 removed, median removed, and the SVD's energy per component.
+(() => {
+  const HM = { key: -1, svd: null, imgs: null, manual: null, shown: null, ms: 0 };
+
+  // top K singular triplets of the nf x nb matrix M (row-major), by power iteration with deflation
+  function topSVD(M, nf, nb, K) {
+    const R = Float64Array.from(M);
+    let fro2 = 0; for (let i = 0; i < R.length; i++) fro2 += R[i] * R[i];
+    const sig = [], U = [], V = [], rnd = mulberry32(11);
+    for (let k = 0; k < K; k++) {
+      let v = new Float64Array(nb); for (let j = 0; j < nb; j++) v[j] = rnd() - 0.5;
+      let u = new Float64Array(nf), s = 0;
+      for (let it = 0; it < 60; it++) {
+        for (let m = 0; m < nf; m++) { let a = 0; const o = m * nb; for (let j = 0; j < nb; j++) a += R[o + j] * v[j]; u[m] = a; }
+        let nu = 0; for (let m = 0; m < nf; m++) nu += u[m] * u[m]; nu = Math.sqrt(nu) || 1; for (let m = 0; m < nf; m++) u[m] /= nu;
+        const v2 = new Float64Array(nb);
+        for (let m = 0; m < nf; m++) { const o = m * nb, um = u[m]; for (let j = 0; j < nb; j++) v2[j] += R[o + j] * um; }
+        let nv = 0; for (let j = 0; j < nb; j++) nv += v2[j] * v2[j]; nv = Math.sqrt(nv) || 1;
+        let diff = 0; for (let j = 0; j < nb; j++) { const q = v2[j] / nv; diff += (q - v[j]) * (q - v[j]); v2[j] = q; }
+        v = v2; const prevS = s; s = nv;
+        if (it > 4 && diff < 1e-14 && Math.abs(s - prevS) < 1e-9 * s) break;
+      }
+      sig.push(s); U.push(u); V.push(v);
+      for (let m = 0; m < nf; m++) { const o = m * nb, a = s * u[m]; for (let j = 0; j < nb; j++) R[o + j] -= a * v[j]; }
+    }
+    return { sig, U, V, fro2 };
+  }
+
+  function prepare() {
+    if (HM.key === A.version) return;
+    const spec = A.spec, { nf, nb } = spec, t0 = performance.now();
+    // measure in dB above the quietest cell, so the matrix is non-negative like a level meter reading
+    let mn = Infinity; for (let i = 0; i < spec.S.length; i++) mn = Math.min(mn, spec.S[i]);
+    const M = new Float32Array(spec.S.length); for (let i = 0; i < M.length; i++) M[i] = spec.S[i] - mn;
+    HM.svd = topSVD(M, nf, nb, 12);
+    const { sig, U, V } = HM.svd, R1 = new Float32Array(spec.S.length);
+    for (let m = 0; m < nf; m++) for (let b = 0; b < nb; b++) R1[m * nb + b] = M[m * nb + b] - sig[0] * U[0][m] * V[0][b];
+    HM.imgs = { raw: A.img, svd: specCanvas(R1, spec), median: specCanvas(A.clean, spec) };
+    HM.ms = performance.now() - t0; HM.key = A.version;
+  }
+
+  FIG.hum = {
+    init() {
+      document.querySelectorAll('#segHum button').forEach(b => b.addEventListener('click', () => { HM.manual = b.dataset.m; }));
+    },
+    onStep() { HM.manual = null; },
+    draw(ctx, w, h, sec) {
+      if (!A.spec) return;
+      prepare();
+      const mode = HM.manual || ['raw', 'svd', 'median'][Math.min(2, sec.idx)];
+      if (mode !== HM.shown) { HM.shown = mode; document.querySelectorAll('#segHum button').forEach(b => b.classList.toggle('on', b.dataset.m === mode)); }
+      const spec = A.spec;
+      const pw = Math.min(300, Math.max(200, w * 0.3));
+      const rect = { x: 50, y: 28, w: w - pw - 50 - 46, h: h - 28 - 26 };
+      const sv = drawSpec(ctx, HM.imgs[mode], spec, rect);
+      const title = { raw: 'raw spectrogram (dB)', svd: 'after subtracting the top SVD component', median: 'after subtracting each frequency’s median' }[mode];
+      label(ctx, title, rect.x, rect.y - 10, C.fg, 'left', 13, '600');
+      if (A.P.hum && mode === 'raw') for (const f of [60, 120, 180]) label(ctx, `hum ${f} Hz`, rect.x + rect.w - 8, sv.Y(f) - 5, '#ffffff', 'right', 12, '600');
+      if (!A.P.hum) label(ctx, 'hum is off in the tool above', rect.x + rect.w - 8, rect.y + 18, '#ffffff', 'right', 13, '600');
+
+      // energy per SVD component, log axis
+      const { sig, fro2 } = HM.svd, K = sig.length;
+      const pl = { x: rect.x + rect.w + 52, y: rect.y + 24, w: pw - 16, h: Math.min(280, rect.h * 0.5) };
+      const lo = -5, Y = v => pl.y + pl.h * (0 - Math.max(lo, Math.log10(v))) / (0 - lo), X = k => pl.x + (k + 0.5) / K * pl.w;
+      label(ctx, 'energy per SVD component', pl.x, pl.y - 26, C.muted, 'left', 12.5);
+      label(ctx, '(matrix in dB above its quietest cell)', pl.x, pl.y - 10, C.muted, 'left', 11);
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
+      ctx.font = `11px ${SANS}`; ctx.fillStyle = C.muted; ctx.textAlign = 'right';
+      for (let e = 0; e >= lo; e--) ctx.fillText(e === 0 ? '1' : `10${['⁰', '¹', '²', '³', '⁴', '⁵'][-e] ? '⁻' + ['⁰', '¹', '²', '³', '⁴', '⁵'][-e] : ''}`, pl.x - 4, Y(Math.pow(10, e)) + 4);
+      ctx.textAlign = 'center';
+      for (const k of [1, 4, 8, 12]) if (k <= K) ctx.fillText(String(k), X(k - 1), pl.y + pl.h + 14);
+      label(ctx, 'component', pl.x + pl.w / 2, pl.y + pl.h + 28, C.muted, 'center', 11);
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 1.4; ctx.beginPath();
+      sig.forEach((s, k) => { const yy = Y(s * s / fro2); k ? ctx.lineTo(X(k), yy) : ctx.moveTo(X(k), yy); }); ctx.stroke();
+      sig.forEach((s, k) => dot(ctx, X(k), Y(s * s / fro2), k === 0 ? 5 : 3, k === 0 ? C.accent2 : C.accent));
+      const first = sig[0] * sig[0] / fro2;
+      label(ctx, `${(100 * first).toFixed(1)}%`, X(0) + 9, Y(first) + 4, C.accent2, 'left', 13, '600');
+      const by = pl.y + pl.h + 56;
+      label(ctx, 'first component:', pl.x, by, C.muted, 'left', 12);
+      label(ctx, 'the same spectrum in every column', pl.x, by + 18, C.fg, 'left', 12.5, '600');
+      label(ctx, `(${(100 * first).toFixed(1)}% of ‖M‖²_F)`, pl.x, by + 36, C.muted, 'left', 12);
+      if (mode === 'svd') label(ctx, 'subtracted → hum gone', pl.x, by + 60, C.accent2, 'left', 12.5, '600');
+    },
+  };
+})();
+
+/* ---- 50_model.js ---- */
+/* ---------------- one falling tone, four numbers ---------------- */
+const MOD = { tau: -60, v: 92, d: 671, touched: false, shownIdx: -1 };
+const modelRatio = (tau, v, d) => CS / (CS + vrad(tau, v, d, 0));
+FIG.model = {
+  init() {
+    const sync = () => { $('#mVout').textContent = `${MOD.v} m/s`; $('#mDout').textContent = `${MOD.d} m`; };
+    $('#mV').addEventListener('input', e => { MOD.v = +e.target.value; MOD.touched = true; sync(); });
+    $('#mD').addEventListener('input', e => { MOD.d = dFromSlider(+e.target.value); MOD.touched = true; sync(); });
+    $('#mVout').style.whiteSpace = 'nowrap'; $('#mDout').style.whiteSpace = 'nowrap';
+    this.sync = sync; sync();
+  },
+  onStep(idx) {
+    const on = idx === 3;
+    const ctl = $('#modelCtl'); ctl.style.opacity = on ? 1 : 0.35;
+    ctl.querySelectorAll('input').forEach(i => { i.disabled = !on; });
+    if (on && !MOD.touched) {
+      MOD.v = Math.min(160, Math.max(30, A.P.v)); MOD.d = A.P.d;
+      $('#mV').value = MOD.v; $('#mD').value = sliderFromD(MOD.d); this.sync();
+    }
+  },
+  draw(ctx, w, h, sec, dt) {
+    const idx = sec.idx;
+    // what to show in this passage: listeners [{d, color, name}] and curves [{v, d, color, name}]
+    let listeners, curves, vPlane, legendTitle = '';
+    if (idx === 0) {
+      vPlane = 92;
+      listeners = [{ d: 500, color: C.accent, name: 'near: 0.5 km' }, { d: 2250, color: C.accent2, name: 'far: 2.25 km' }];
+      curves = listeners.map(l => ({ v: 92, d: l.d, color: l.color, name: l.name }));
+    } else if (idx === 1) {
+      vPlane = 90; legendTitle = 'd = 800 m';
+      listeners = [{ d: 800, color: C.fg, name: '800 m' }];
+      curves = [{ v: 40, color: C.accent3, name: 'v = 40 m/s' }, { v: 60, color: C.accent, name: 'v = 60 m/s' }, { v: 90, color: C.accent2, name: 'v = 90 m/s' }].map(c => ({ ...c, d: 800 }));
+    } else if (idx === 2) {
+      vPlane = 60; legendTitle = 'v = 60 m/s';
+      listeners = [{ d: 200, color: C.accent3, name: '200 m' }, { d: 800, color: C.accent, name: '800 m' }, { d: 3000, color: C.accent2, name: '3000 m' }];
+      curves = listeners.map(l => ({ v: 60, d: l.d, color: l.color, name: `d = ${l.d} m` }));
+    } else {
+      vPlane = MOD.v;
+      listeners = [{ d: MOD.d, color: C.accent2, name: `${MOD.d} m` }];
+      curves = [{ v: MOD.v, d: MOD.d, color: C.accent2, name: `v = ${MOD.v} m/s, d = ${MOD.d} m` }];
+    }
+    // time from closest approach: scroll-driven in passage 0, looping otherwise
+    let tau;
+    if (idx === 0) tau = -60 + 120 * clamp01(sec.sp * 1.15);
+    else { MOD.tau += dt * 10; if (MOD.tau > 60) MOD.tau = -60; tau = MOD.tau; }
+
+    // ---- top view (upper part) ----
+    const topH = h * 0.34, padX = 16;
+    const dmax = Math.max(...listeners.map(l => l.d)), half = Math.max(6000, vPlane * 60);
+    const s = Math.min((w - 2 * padX) / (2 * half), (topH - 40) / (dmax * 1.15));
+    const cx = w / 2, ty = 58;
+    const X = x => cx + x * s, Y = dm => ty + dm * s;
+    label(ctx, 'top view', padX, 16, C.muted, 'left', 12, '600');
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = C.faint; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(X(-half), ty); ctx.lineTo(X(half), ty); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx, `flight track, ${vPlane} m/s →`, padX, ty - 10, C.muted, 'left', 12);
+    const px = X(vPlane * tau);
+    for (const l of listeners) {
+      ctx.globalAlpha = 0.45; ctx.strokeStyle = l.color; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(X(0), Y(l.d)); ctx.lineTo(px, ty); ctx.stroke(); ctx.globalAlpha = 1;
+      listener(ctx, X(0), Y(l.d), l.color, idx === 1 || idx === 3 ? `you · ${l.name}` : l.name);
+    }
+    if (px > X(-half) - 12 && px < X(half) + 12) plane(ctx, px, ty, 0, 13, C.fg);
+
+    // ---- pitch plot (lower part) ----
+    const pr = { x: 70, y: topH + 46, w: w - 90, h: h - topH - 100 };
+    let lo = Infinity, hi = -Infinity;
+    for (const c of curves) for (let i = 0; i <= 120; i++) { const r = modelRatio(-60 + i, c.v, c.d); lo = Math.min(lo, r); hi = Math.max(hi, r); }
+    const m = (hi - lo) * 0.12 + 0.005; lo -= m; hi += m;
+    const PX = t => pr.x + (t + 60) / 120 * pr.w, PY = r => pr.y + pr.h - (r - lo) / (hi - lo) * pr.h;
+    label(ctx, 'what each listener hears', pr.x, pr.y - 16, C.muted, 'left', 12, '600');
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.strokeRect(pr.x, pr.y, pr.w, pr.h);
+    ctx.font = `11px ${SANS}`; ctx.fillStyle = C.muted; ctx.textAlign = 'center';
+    for (let t = -60; t <= 60; t += 20) { const x = PX(t); ctx.fillText(String(t), x, pr.y + pr.h + 15); ctx.beginPath(); ctx.moveTo(x, pr.y + pr.h); ctx.lineTo(x, pr.y + pr.h + 4); ctx.stroke(); }
+    ctx.fillText('time from closest approach (s)', pr.x + pr.w / 2, pr.y + pr.h + 32);
+    const ystep = (hi - lo) > 0.4 ? 0.1 : (hi - lo) > 0.15 ? 0.05 : 0.02;
+    ctx.textAlign = 'right';
+    for (let r = Math.ceil(lo / ystep) * ystep; r <= hi + 1e-9; r += ystep) { const y = PY(r); ctx.fillText(r.toFixed(2), pr.x - 6, y + 4); ctx.beginPath(); ctx.moveTo(pr.x - 4, y); ctx.lineTo(pr.x, y); ctx.stroke(); }
+    ctx.save(); ctx.translate(pr.x - 50, pr.y + pr.h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('heard pitch / engine pitch', 0, 0); ctx.restore();
+    if (lo < 1 && hi > 1) { ctx.setLineDash([2, 4]); ctx.strokeStyle = C.faint; ctx.beginPath(); ctx.moveTo(pr.x, PY(1)); ctx.lineTo(pr.x + pr.w, PY(1)); ctx.stroke(); ctx.setLineDash([]); }
+
+    const upto = idx === 0 ? tau : 60;
+    for (const c of curves) {
+      ctx.strokeStyle = c.color; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.beginPath();
+      const steps = 480;
+      for (let i = 0; i <= steps; i++) { const t = -60 + 120 * i / steps; if (t > upto) break; const x = PX(t), y = PY(modelRatio(t, c.v, c.d)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+      const tt = Math.min(upto, tau);
+      dot(ctx, PX(tt), PY(modelRatio(tt, c.v, c.d)), 4.5, c.color);
+    }
+    // legend
+    let ly = pr.y + 18;
+    const lx = pr.x + pr.w - 12;
+    if (legendTitle) { label(ctx, legendTitle, lx, ly, C.muted, 'right', 12); ly += 18; }
+    for (const c of curves) { label(ctx, c.name, lx - 24, ly, c.color, 'right', 13, '600'); ctx.strokeStyle = c.color; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(lx - 18, ly - 4); ctx.lineTo(lx, ly - 4); ctx.stroke(); ly += 18; }
+    // passage-specific note
+    const note = idx === 1 ? 'faster plane: bigger total drop'
+      : idx === 2 ? 'closer pass: sharper drop'
+      : idx === 3 ? `drop from ${(CS / (CS - MOD.v)).toFixed(3)} to ${(CS / (CS + MOD.v)).toFixed(3)} · steepest slope ${(MOD.v * MOD.v / (CS * MOD.d)).toFixed(3)} per s`
+      : 'same plane, same speed';
+    label(ctx, note, pr.x + 10, pr.y + pr.h - 12, C.fg, 'left', 13, '600');
+  },
+};
+
+/* ---- 60_fit.js ---- */
+/* Section "fit": trace the line, then least squares reads off (f0, v, d, tc). See SPEC.md. */
+const FIT_S = { key: -1, img: null, fLo: 0, fHi: 0, hist: null, surf: null, lay: 0.78, cap: '' };
+
+// Damped Gauss-Newton like core lmFit, but a step may change v or d by at most a factor of 2.5,
+// so the iterates walk down the error surface instead of leaping off it.
+function fit_lm(t, f, p0, iters = 40) {
+  let a = [p0.f0, p0.v, p0.d, p0.tc], lam = 1e-2, cost = costOf(t, f, toP(a));
+  const hist = [{ p: toP(a), cost }];
+  for (let it = 0; it < iters; it++) {
+    const JtJ = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], Jtr = [0, 0, 0, 0];
+    const h = a.map(v => 1e-5 * Math.max(Math.abs(v), 1));
+    for (let i = 0; i < t.length; i++) {
+      const base = fheard(t[i], toP(a)), r = f[i] - base, g = [0, 0, 0, 0];
+      for (let j = 0; j < 4; j++) { const b = a.slice(); b[j] += h[j]; g[j] = (fheard(t[i], toP(b)) - base) / h[j]; }
+      for (let j = 0; j < 4; j++) { Jtr[j] += g[j] * r; for (let k = 0; k < 4; k++) JtJ[j][k] += g[j] * g[k]; }
+    }
+    let improved = false;
+    for (let tries = 0; tries < 12 && !improved; tries++) {
+      const dlt = solve4(JtJ.map((row, j) => row.map((v, k) => (j === k ? v * (1 + lam) : v))), Jtr);
+      if (!dlt) { lam *= 10; continue; }
+      const tr = a.map((v, j) => v + dlt[j]);
+      const ok = tr[1] > 1 && tr[1] < 330 && tr[2] > 1 && tr[1] / a[1] < 2.5 && a[1] / tr[1] < 2.5 && tr[2] / a[2] < 2.5 && a[2] / tr[2] < 2.5;
+      const c2 = ok ? costOf(t, f, toP(tr)) : Infinity;
+      if (c2 < cost) { a = tr; cost = c2; lam = Math.max(1e-7, lam / 3); improved = true; } else lam *= 4;
+    }
+    if (!improved) break;
+    hist.push({ p: toP(a), cost });
+  }
+  return { p: toP(a), hist };
+}
+
+function fit_prep() {
+  if (FIT_S.key === A.version) return;
+  FIT_S.key = A.version;
+  const R = A.ridge, F = A.fit.p, spec = A.spec;
+  let lo = Infinity, hi = -Infinity;
+  for (const f of R.f) { lo = Math.min(lo, f); hi = Math.max(hi, f); }
+  const pad = Math.max(15, 0.35 * (hi - lo));
+  FIT_S.fLo = Math.max(spec.f0, lo - pad);
+  FIT_S.fHi = Math.min(spec.f0 + (spec.nb - 1) * spec.df, hi + pad);
+  FIT_S.img = specCanvas(A.clean, spec, pct(A.clean, 0.55), pct(A.clean, 0.999));
+  // a deliberately poor start, so the iterations have somewhere to go
+  const g = initialGuess(R.t, R.f);
+  const p0 = { f0: g.f0, v: g.v * 0.7, d: g.d * 2.2, tc: g.tc + 3 };
+  const all = fit_lm(R.t, R.f, p0).hist, hist = [all[0]];
+  for (const e of all.slice(1)) { hist.push(e); if (e.cost > 0.999 * hist[hist.length - 2].cost) break; }   // stop once it stops improving
+  FIT_S.hist = hist;
+  // log10 error over (speed, distance) with f0 and tc held at the fit
+  const vs = hist.map(e => e.p.v).concat([F.v * 0.6, F.v * 1.4]);
+  const ds = hist.map(e => e.p.d).concat([F.d * 0.3, F.d * 1.6]);
+  const v0 = Math.max(5, Math.min(...vs) * 0.95), v1 = Math.max(...vs) * 1.05;
+  const d0 = Math.max(20, Math.min(...ds) * 0.9), d1 = Math.max(...ds) * 1.08;
+  const G = 70, vals = new Float64Array(G * G);
+  let mn = Infinity, mx = -Infinity;
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const v = v0 + (v1 - v0) * i / (G - 1), d = d0 + (d1 - d0) * j / (G - 1);
+    const c = Math.log10(costOf(R.t, R.f, { f0: F.f0, v, d, tc: F.tc }) + 1e-9);
+    vals[j * G + i] = c; mn = Math.min(mn, c); mx = Math.max(mx, c);
+  }
+  const cv = document.createElement('canvas'); cv.width = G; cv.height = G;
+  const gx = cv.getContext('2d'), img = gx.createImageData(G, G);
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const [r, gg, b] = cmap(0.05 + 0.9 * (vals[j * G + i] - mn) / (mx - mn));   // darker = lower error
+    const k = ((G - 1 - j) * G + i) * 4;
+    img.data[k] = r; img.data[k + 1] = gg; img.data[k + 2] = b; img.data[k + 3] = 255;
+  }
+  gx.putImageData(img, 0, 0);
+  FIT_S.surf = { cv, v0, v1, d0, d1 };
+}
+
+function fit_axes(ctx, rect, x0, x1, y0, y1, xt, yt, xl, yl) {
+  const X = x => rect.x + (x - x0) / (x1 - x0) * rect.w, Y = y => rect.y + rect.h - (y - y0) / (y1 - y0) * rect.h;
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(rect.x, rect.y); ctx.lineTo(rect.x, rect.y + rect.h); ctx.lineTo(rect.x + rect.w, rect.y + rect.h); ctx.stroke();
+  ctx.font = `11px ${SANS}`; ctx.fillStyle = C.muted;
+  ctx.textAlign = 'center'; for (const v of xt) ctx.fillText(String(v), X(v), rect.y + rect.h + 14);
+  ctx.textAlign = 'right'; for (const v of yt) ctx.fillText(String(v), rect.x - 5, Y(v) + 4);
+  if (xl) label(ctx, xl, rect.x + rect.w, rect.y + rect.h + 28, C.muted, 'right', 11);
+  if (yl) label(ctx, yl, rect.x, rect.y - 8, C.muted, 'left', 11);
+  return { X, Y };
+}
+function fit_ticks(a, b, n) {
+  const raw = (b - a) / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 5, 10].map(m => m * mag).find(s => s >= raw);
+  const out = []; for (let v = Math.ceil(a / st) * st; v <= b + 1e-9; v += st) out.push(+v.toFixed(6)); return out;
+}
+
+function fit_conv(ctx, rect, it) {
+  const H = FIT_S.hist, nh = H.length;
+  const sp = H.map(e => e.p.v), dd = H.map(e => e.p.d / 10);
+  let lo = Math.min(...sp, ...dd), hi = Math.max(...sp, ...dd); const pad = 0.08 * (hi - lo || 1); lo -= pad; hi += pad;
+  const m = fit_axes(ctx, rect, 0, Math.max(1, nh - 1), lo, hi, fit_ticks(0, Math.max(1, nh - 1), 5), fit_ticks(lo, hi, 4), 'iteration', 'Gauss–Newton steps');
+  [[sp, C.accent, 'speed (m/s)'], [dd, C.accent2, 'distance / 10 (m)']].forEach(([s, col, name], k) => {
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = col; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(rect.x, m.Y(s[nh - 1])); ctx.lineTo(rect.x + rect.w, m.Y(s[nh - 1])); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.lineWidth = 2;
+    ctx.beginPath(); for (let i = 0; i <= it; i++) { const x = m.X(i), y = m.Y(s[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+    for (let i = 0; i <= it; i++) dot(ctx, m.X(i), m.Y(s[i]), i === it ? 4.5 : 3, col);
+    label(ctx, name, rect.x + rect.w - 4, rect.y + 14 + 16 * k, col, 'right', 12, '600');
+  });
+}
+
+function fit_surf(ctx, rect, it, full) {
+  const S = FIT_S.surf, H = FIT_S.hist, F = A.fit.p;
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(S.cv, rect.x, rect.y, rect.w, rect.h); ctx.restore();
+  const m = fit_axes(ctx, rect, S.v0, S.v1, S.d0, S.d1, fit_ticks(S.v0, S.v1, 6), fit_ticks(S.d0, S.d1, 5), 'speed v (m/s)', 'log error over speed and closest distance (m)');
+  ctx.save(); ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+  const last = full ? H.length - 1 : it;
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); for (let i = 0; i <= last; i++) { const x = m.X(H[i].p.v), y = m.Y(H[i].p.d); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+  for (let i = 0; i <= last; i++) dot(ctx, m.X(H[i].p.v), m.Y(H[i].p.d), i === last ? 4 : 2.6, '#ffffff');
+  label(ctx, 'start', m.X(H[0].p.v) + 7, m.Y(H[0].p.d) - 6, '#ffffff', 'left', 12, '600');
+  const mx = m.X(F.v), my = m.Y(F.d);
+  ctx.strokeStyle = '#4fd1ff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(mx - 7, my); ctx.lineTo(mx + 7, my); ctx.moveTo(mx, my - 7); ctx.lineTo(mx, my + 7); ctx.stroke();
+  ctx.restore();
+}
+
+FIG.fit = {
+  draw(ctx, w, h, sec, dt) {
+    if (!A.spec) return;
+    fit_prep();
+    const idx = sec.idx, sp = sec.sp, R = A.ridge, nf = R.t.length, H = FIT_S.hist, nh = H.length;
+    FIT_S.lay += ((idx === 0 ? 0.78 : 0.47) - FIT_S.lay) * (1 - Math.exp(-dt * 5));
+    const rect = { x: 52, y: 26, w: w - 66, h: h * FIT_S.lay - 40 };
+    label(ctx, 'spectrogram after hum removal, around the engine tone', rect.x, 16, C.muted, 'left', 12, '600');
+    const sv = drawSpec(ctx, FIT_S.img, A.spec, rect, { fLo: FIT_S.fLo, fHi: FIT_S.fHi });
+    const nShow = idx === 0 ? Math.min(nf, Math.floor(clamp01(sp * 1.15) * nf)) : nf;
+    const it = idx === 0 ? -1 : idx === 1 ? Math.round(ease(clamp01(sp * 1.2)) * (nh - 1)) : nh - 1;
+    ctx.save(); ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+    for (let i = 0; i < nShow; i++) dot(ctx, sv.X(R.t[i]), sv.Y(R.f[i]), idx === 0 ? 2.2 : 1.7, idx === 0 ? '#4fd1ff' : 'rgba(255,255,255,0.55)');
+    if (idx === 0 && nShow < nf) {
+      const x = sv.X(R.t[Math.max(0, nShow - 1)]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, rect.y); ctx.lineTo(x, rect.y + rect.h); ctx.stroke();
+    }
+    if (it >= 0) {
+      const p = H[it].p;
+      ctx.strokeStyle = '#4fd1ff'; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i <= 300; i++) { const tt = i / 300 * DUR, x = sv.X(tt), y = sv.Y(fheard(tt, p)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const alpha = clamp01((0.74 - FIT_S.lay) / 0.22);
+    if (alpha > 0.01 && it >= 0) {
+      ctx.globalAlpha = alpha;
+      const y0 = rect.y + rect.h + 58, bh = h - y0 - 34;
+      fit_conv(ctx, { x: 52, y: y0, w: w * 0.42 - 52, h: bh }, it);
+      fit_surf(ctx, { x: w * 0.54, y: y0, w: w * 0.46 - 14, h: bh }, it, idx === 2);
+      ctx.globalAlpha = 1;
+    }
+
+    let cap;
+    if (idx === 0) cap = `Traced ${nShow} of ${nf} columns.`;
+    else {
+      const e = H[it];
+      cap = `Iteration ${it} of ${nh - 1}:  v = ${fmt(e.p.v, 1)} m/s,  d = ${Math.round(e.p.d)} m,  f₀ = ${fmt(e.p.f0, 1)} Hz,  t<sub>cpa</sub> = ${fmt(e.p.tc, 2)} s,  error ${fmt(e.cost, 1)} Hz²`;
+    }
+    if (cap !== FIT_S.cap) { FIT_S.cap = cap; $('#capFit').innerHTML = cap; }
+  },
+};
+
+/* ---- 70_pca.js ---- */
+/* Section "pca": random flyovers live in a small subspace. See SPEC.md. */
+const PCA_S = { stepT: 0, built: false, tau: null, curves: null, mean: null, pcs: [], lam: [], cum: [], ylo: 0, yhi: 0, manualK: null, shownK: -1, tgtKey: -1, tgt: null, coef: null, cap: '' };
+const PCA_NT = 121, PCA_M = 500, PCA_K = 6;
+
+function pca_build() {
+  if (PCA_S.built) return;
+  PCA_S.built = true;
+  const T = PCA_NT, M = PCA_M, tau = new Float64Array(T), rnd = mulberry32(2024);
+  for (let i = 0; i < T; i++) tau[i] = -60 + i;
+  const curves = [];
+  let ylo = Infinity, yhi = -Infinity;
+  for (let m = 0; m < M; m++) {
+    const v = 40 + 110 * rnd(), d = 200 * Math.pow(20, rnd()), g = new Float64Array(T);
+    for (let i = 0; i < T; i++) { g[i] = CS / (CS + vrad(tau[i], v, d, 0)); ylo = Math.min(ylo, g[i]); yhi = Math.max(yhi, g[i]); }
+    curves.push(g);
+  }
+  const mean = new Float64Array(T);
+  for (const g of curves) for (let i = 0; i < T; i++) mean[i] += g[i] / M;
+  const cov = new Float64Array(T * T);
+  for (const g of curves) for (let i = 0; i < T; i++) { const xi = g[i] - mean[i]; for (let j = 0; j < T; j++) cov[i * T + j] += xi * (g[j] - mean[j]) / M; }
+  let total = 0; for (let i = 0; i < T; i++) total += cov[i * T + i];
+  const pcs = [], lam = [], w = new Float64Array(T);
+  for (let k = 0; k < PCA_K; k++) {
+    let vec = new Float64Array(T); for (let i = 0; i < T; i++) vec[i] = rnd() - 0.5;
+    let l = 0;
+    for (let iter = 0; iter < 400; iter++) {
+      for (let i = 0; i < T; i++) { let s = 0; for (let j = 0; j < T; j++) s += cov[i * T + j] * vec[j]; w[i] = s; }
+      let n = 0; for (let i = 0; i < T; i++) n += w[i] * w[i]; n = Math.sqrt(n) || 1;
+      for (let i = 0; i < T; i++) vec[i] = w[i] / n;
+      l = n;
+    }
+    let s = 0; for (let i = 0; i < T; i++) s += vec[i];      // fixed sign so the drawing is stable
+    if (s < 0 || (Math.abs(s) < 1e-9 && vec[0] < 0)) for (let i = 0; i < T; i++) vec[i] = -vec[i];
+    pcs.push(Float64Array.from(vec)); lam.push(l);
+    for (let i = 0; i < T; i++) for (let j = 0; j < T; j++) cov[i * T + j] -= l * vec[i] * vec[j];
+  }
+  let acc = 0; const cum = lam.map(l => (acc += l) / total);
+  Object.assign(PCA_S, { tau, curves, mean, pcs, lam, cum, ylo, yhi, total });
+}
+
+// the tool's flyover as a curve, and its coordinates in the PC basis
+function pca_target() {
+  if (PCA_S.tgtKey === A.version) return;
+  PCA_S.tgtKey = A.version;
+  const T = PCA_NT, g = new Float64Array(T);
+  for (let i = 0; i < T; i++) g[i] = CS / (CS + vrad(PCA_S.tau[i], A.P.v, A.P.d, 0));
+  PCA_S.tgt = g;
+  PCA_S.coef = PCA_S.pcs.map(pc => { let s = 0; for (let i = 0; i < T; i++) s += (g[i] - PCA_S.mean[i]) * pc[i]; return s; });
+}
+function pca_recon(k) {
+  const T = PCA_NT, r = Float64Array.from(PCA_S.mean);
+  for (let c = 0; c < k; c++) for (let i = 0; i < T; i++) r[i] += PCA_S.coef[c] * PCA_S.pcs[c][i];
+  return r;
+}
+
+function pca_frame(ctx, rect, x0, x1, y0, y1, xt, yt, xl, yl, fy) {
+  const X = x => rect.x + (x - x0) / (x1 - x0) * rect.w, Y = y => rect.y + rect.h - (y - y0) / (y1 - y0) * rect.h;
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(rect.x, rect.y); ctx.lineTo(rect.x, rect.y + rect.h); ctx.lineTo(rect.x + rect.w, rect.y + rect.h); ctx.stroke();
+  ctx.font = `11px ${SANS}`; ctx.fillStyle = C.muted;
+  ctx.textAlign = 'center'; for (const v of xt) ctx.fillText(String(v), X(v), rect.y + rect.h + 14);
+  ctx.textAlign = 'right'; for (const v of yt) ctx.fillText(fy ? fy(v) : String(v), rect.x - 5, Y(v) + 4);
+  if (xl) label(ctx, xl, rect.x + rect.w, rect.y + rect.h + 28, C.muted, 'right', 11);
+  if (yl) label(ctx, yl, rect.x, rect.y - 8, C.muted, 'left', 11);
+  return { X, Y };
+}
+function pca_curve(ctx, m, tau, g, color, lw, alpha = 1, dash) {
+  ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash || []);
+  ctx.beginPath(); for (let i = 0; i < tau.length; i++) { const x = m.X(tau[i]), y = m.Y(g[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+  ctx.globalAlpha = 1; ctx.setLineDash([]);
+}
+
+FIG.pca = {
+  init() {
+    const el = $('#pcaK');
+    el.addEventListener('input', () => { PCA_S.manualK = +el.value; });
+  },
+  onStep() { PCA_S.manualK = null; PCA_S.stepT = 0; },
+  draw(ctx, w, h, sec, dt) {
+    if (!A.spec) return;
+    pca_build(); pca_target();
+    const S = PCA_S, idx = sec.idx, tau = S.tau;
+    // the last passage has little scroll room, so add one component every 1.2 s after it starts
+    if (idx === 2) S.stepT += dt;
+    const k = S.manualK ?? (idx === 2 ? 1 + Math.min(PCA_K - 1, Math.floor(S.stepT / 1.2)) : 3);
+    if (k !== S.shownK) { S.shownK = k; $('#pcaK').value = k; $('#pcaKout').textContent = k; }
+    const yt = []; for (let v = Math.ceil((S.ylo - 0.02) * 10) / 10; v <= S.yhi + 0.02; v += 0.1) yt.push(+v.toFixed(1));
+    const xt = [-60, -30, 0, 30, 60];
+    let cap;
+    if (idx === 0) {
+      const m = pca_frame(ctx, { x: 56, y: 30, w: w - 76, h: h - 80 }, -60, 60, S.ylo - 0.02, S.yhi + 0.02, xt, yt, 'time from closest approach (s)', 'heard pitch / engine pitch');
+      for (let c = 0; c < 150; c++) pca_curve(ctx, m, tau, S.curves[c], C.accent, 1, 0.22);
+      pca_curve(ctx, m, tau, S.mean, C.fg, 2.2);
+      label(ctx, 'mean', m.X(-58), m.Y(S.mean[2]) - 8, C.fg, 'left', 12, '600');
+      cap = `150 of ${PCA_M} simulated flyovers: speed 40–150 m/s, closest distance 200–4000 m.`;
+    } else if (idx === 1) {
+      const lw = Math.max(220, w * 0.38);
+      const ylo = Math.min(0.9, Math.floor(S.cum[0] * 100 - 1) / 100);
+      const m = pca_frame(ctx, { x: 56, y: 30, w: lw - 56, h: h - 80 }, 0.5, PCA_K + 0.5, ylo, 1.002, [1, 2, 3, 4, 5, 6],
+        [ylo, (ylo + 1) / 2, 1].map(v => +v.toFixed(3)), 'number of components', 'cumulative variance explained', v => (v * 100).toFixed(1) + '%');
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2;
+      ctx.beginPath(); S.cum.forEach((c, i) => { const x = m.X(i + 1), y = m.Y(c); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+      S.cum.forEach((c, i) => {
+        const on = i + 1 === k;
+        dot(ctx, m.X(i + 1), m.Y(c), on ? 5.5 : 3.5, on ? C.accent2 : C.accent);
+        if (i < 4) label(ctx, (c * 100).toFixed(2) + '%', m.X(i + 1) + 6, m.Y(c) + (i === 0 ? -8 : 16), on ? C.accent2 : C.muted, 'left', 11, on ? '600' : '');
+      });
+      const rx = lw + 50;
+      let amax = 0; for (let c = 0; c < 3; c++) for (const v of S.pcs[c]) amax = Math.max(amax, Math.abs(v));
+      const m2 = pca_frame(ctx, { x: rx, y: 30, w: w - rx - 16, h: h - 80 }, -60, 60, -amax * 1.1, amax * 1.1, xt, [], 'time from closest approach (s)', 'the first three principal shapes');
+      ctx.strokeStyle = C.line; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(m2.X(-60), m2.Y(0)); ctx.lineTo(m2.X(60), m2.Y(0)); ctx.stroke(); ctx.setLineDash([]);
+      [C.accent, C.accent2, C.accent3].forEach((col, c) => {
+        pca_curve(ctx, m2, tau, S.pcs[c], col, 2.2);
+        label(ctx, `PC${c + 1}`, m2.X(60) - 4, 30 + 16 + 16 * c, col, 'right', 12, '600');
+      });
+      cap = `Three components explain ${(S.cum[2] * 100).toFixed(2)}% of the variance across ${PCA_M} flyovers.`;
+    } else {
+      const m = pca_frame(ctx, { x: 56, y: 30, w: w - 76, h: h - 80 }, -60, 60, S.ylo - 0.02, S.yhi + 0.02, xt, yt, 'time from closest approach (s)', 'heard pitch / engine pitch');
+      for (let c = 0; c < 150; c++) pca_curve(ctx, m, tau, S.curves[c], C.faint, 1, 0.5);
+      const rec = pca_recon(k);
+      pca_curve(ctx, m, tau, S.tgt, C.fg, 2.8);
+      pca_curve(ctx, m, tau, rec, C.accent2, 2.4, 1, [7, 5]);
+      label(ctx, `your flyover (v = ${A.P.v} m/s, d = ${A.P.d} m)`, m.X(60) - 4, 30 + 16, C.fg, 'right', 12, '600');
+      label(ctx, `rebuilt from ${k} component${k > 1 ? 's' : ''}`, m.X(60) - 4, 30 + 34, C.accent2, 'right', 12, '600');
+      let e = 0; for (let i = 0; i < PCA_NT; i++) e += (rec[i] - S.tgt[i]) ** 2;
+      e = Math.sqrt(e / PCA_NT) * A.P.f0;
+      cap = `${k} component${k > 1 ? 's' : ''}: RMS error ${e < 0.01 ? e.toExponential(1) : fmt(e, 2)} Hz at f₀ = ${A.P.f0} Hz.`;
+    }
+    if (cap !== S.cap) { S.cap = cap; $('#capPca').innerHTML = cap; }
+  },
+};
+
+/* ---- 80_locate.js ---- */
+/* ---------------- locate: from a curve to a place (all synthetic) ----------------
+   Map: 16 x 16 km, x and y in km, origin at the center. Flights fly straight at constant speed and
+   altitude LOC_ALT; a flight is defined by a point q it passes at time tq (seconds after the recording
+   started), a heading and a speed. Two true flights made the two recorded flyovers; the rest are decoys. */
+const LOC_ALT = 0.9, LOC_HALF = 8, LOC_N = 100, LOC_SIG = 0.15;
+const LOC_CAIR = 338;   // the air on the day: the search assumes 343 m/s, so the estimate is honestly a little off
+const LOC_R0 = [2.4, -1.6];
+function locFoot(r, hdg, off) {   // point `off` km to the left of r, perpendicular to heading hdg
+  const a = hdg * Math.PI / 180; return [r[0] - off * Math.sin(a), r[1] + off * Math.cos(a)];
+}
+const LOC_FLIGHTS = [
+  { kind: 'f1', q: locFoot(LOC_R0, 20, 1.3), hdg: 20, v: 92, tq: 30, f0: 118 },
+  { kind: 'f2', q: locFoot(LOC_R0, 115, -0.9), hdg: 115, v: 128, tq: 600, f0: 96 },
+  { kind: 'decoy', q: [-5, 4], hdg: -10, v: 92, tq: 38 * 60 },
+  { kind: 'decoy', q: [0.5, 6], hdg: 200, v: 91, tq: -52 * 60 },
+  { kind: 'decoy', q: [-3, -5], hdg: 60, v: 165, tq: 12 },
+  { kind: 'decoy', q: [4.5, 3], hdg: 160, v: 230, tq: -30 },
+  { kind: 'decoy', q: [-6, -1.2], hdg: 5, v: 58, tq: 60 },
+  { kind: 'decoy', q: [5, -6], hdg: 95, v: 140, tq: 25 * 60 },
+  { kind: 'decoy', q: [-1.5, 2.6], hdg: 300, v: 205, tq: 11 * 60 },
+  { kind: 'decoy', q: [6, 6.2], hdg: 230, v: 94, tq: 73 * 60 },
+];
+const LOC = { R: LOC_R0.slice(), moved: false, key: '', data: null, imgKey: '', img1: null, imgC: null, layout: null, cap: '' };
+
+const locDir = F => { const a = F.hdg * Math.PI / 180; return [Math.cos(a), Math.sin(a)]; };
+// slant closest distance (m) and time of closest approach (s) for a recorder at p (km)
+function locGeom(F, p) {
+  const [ux, uy] = locDir(F), rx = p[0] - F.q[0], ry = p[1] - F.q[1];
+  const along = rx * ux + ry * uy, h = Math.abs(rx * uy - ry * ux);
+  return { d: Math.hypot(h * 1000, LOC_ALT * 1000), tc: F.tq + along * 1000 / F.v };
+}
+// what the recorder at R "measured": the pitch over +-40 s around closest approach, with 0.15 Hz noise
+function locMeasure(F, R, seed) {
+  const { d, tc } = locGeom(F, R), rnd = mulberry32(seed), n = 81, t = new Float64Array(n), f = new Float64Array(n);
+  for (let i = 0; i < n; i++) { t[i] = tc - 40 + i; f[i] = F.f0 * LOC_CAIR / (LOC_CAIR + vrad(t[i], F.v, d, tc)) + LOC_SIG * gauss(rnd); }
+  return { t, f };
+}
+// J(p) = sum (f - f0* g)^2 with f0* the least-squares engine pitch, normalized by n sigma^2 (about 1 at the truth)
+function locScore(F, M, p) {
+  const { d, tc } = locGeom(F, p);
+  let sff = 0, sfg = 0, sgg = 0;
+  for (let i = 0; i < M.t.length; i++) {
+    const g = CS / (CS + vrad(M.t[i], F.v, d, tc)), f = M.f[i];
+    sff += f * f; sfg += f * g; sgg += g * g;
+  }
+  return Math.max(1e-6, sff - sfg * sfg / sgg) / (M.t.length * LOC_SIG * LOC_SIG);
+}
+const locCell = i => -LOC_HALF + (i + 0.5) * (2 * LOC_HALF / LOC_N);
+function locArgmin(J, pred) {
+  let best = -1;
+  for (let k = 0; k < J.length; k++) if ((!pred || pred(k)) && (best < 0 || J[k] < J[best])) best = k;
+  return best;
+}
+const locPt = k => [locCell(k % LOC_N), locCell(Math.floor(k / LOC_N))];
+function locRefine(fn, p, span, steps) {   // brute-force refine on a fine grid around p
+  let best = p, bv = fn(p);
+  for (let i = -steps; i <= steps; i++) for (let j = -steps; j <= steps; j++) {
+    const q = [p[0] + i * span / steps, p[1] + j * span / steps], v = fn(q);
+    if (v < bv) { bv = v; best = q; }
+  }
+  return best;
+}
+function locCompute() {
+  const key = LOC.R.join(',');
+  if (LOC.key === key && LOC.data) return LOC.data;
+  const F1 = LOC_FLIGHTS[0], F2 = LOC_FLIGHTS[1];
+  const M1 = locMeasure(F1, LOC.R, 11), M2 = locMeasure(F2, LOC.R, 23);
+  const J1 = new Float32Array(LOC_N * LOC_N), JC = new Float32Array(LOC_N * LOC_N);
+  for (let j = 0; j < LOC_N; j++) for (let i = 0; i < LOC_N; i++) {
+    const p = [locCell(i), locCell(j)], a = locScore(F1, M1, p), b = locScore(F2, M2, p);
+    J1[j * LOC_N + i] = a; JC[j * LOC_N + i] = a + b;
+  }
+  // flyover 1 alone: the best spot and its mirror image across flight 1's track
+  const s1 = locPt(locArgmin(J1));
+  const [ux, uy] = locDir(F1), nx = -uy, ny = ux, sd = (s1[0] - F1.q[0]) * nx + (s1[1] - F1.q[1]) * ny;
+  const mir = [s1[0] - 2 * sd * nx, s1[1] - 2 * sd * ny];
+  const s2 = locPt(locArgmin(J1, k => { const p = locPt(k); return Math.hypot(p[0] - mir[0], p[1] - mir[1]) < 1; }));
+  const f1 = p => locScore(F1, M1, p);
+  const m1 = locRefine(f1, s1, 0.16, 16), m2 = locRefine(f1, s2, 0.16, 16);
+  // both flyovers: one minimum
+  const fc = p => locScore(F1, M1, p) + locScore(F2, M2, p);
+  const est = locRefine(fc, locPt(locArgmin(JC)), 0.16, 20);
+  LOC.key = key; LOC.imgKey = '';
+  LOC.data = { M1, M2, J1, JC, m1, m2, est, err: Math.hypot(est[0] - LOC.R[0], est[1] - LOC.R[1]), j1: f1(m1), j2: f1(m2) };
+  return LOC.data;
+}
+function locRGB(col) {
+  if (col.startsWith('#') && col.length >= 7) return [parseInt(col.slice(1, 3), 16), parseInt(col.slice(3, 5), 16), parseInt(col.slice(5, 7), 16)];
+  const m = col.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [34, 87, 176];
+}
+// heatmap image: stronger color = lower error, over about 2.5 decades above the minimum
+function locHeat(J, col) {
+  const cv = document.createElement('canvas'); cv.width = LOC_N; cv.height = LOC_N;
+  const g = cv.getContext('2d'), img = g.createImageData(LOC_N, LOC_N), [r, gg, b] = locRGB(col);
+  let mn = Infinity; for (const v of J) mn = Math.min(mn, v);
+  const lmn = Math.log10(mn);
+  for (let j = 0; j < LOC_N; j++) for (let i = 0; i < LOC_N; i++) {
+    const u = clamp01((Math.log10(J[j * LOC_N + i]) - lmn) / 3.5), a = Math.pow(1 - u, 1.25) * 0.92;
+    const k = ((LOC_N - 1 - j) * LOC_N + i) * 4;   // row 0 of the image is the top (largest y)
+    img.data[k] = r; img.data[k + 1] = gg; img.data[k + 2] = b; img.data[k + 3] = Math.round(a * 255);
+  }
+  g.putImageData(img, 0, 0);
+  return cv;
+}
+function locStar(ctx, x, y, r, color) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); }
+  ctx.closePath(); ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = C.panel; ctx.stroke();
+}
+const locTime = s => (Math.abs(s) < 120 ? 'now' : `${s > 0 ? '+' : '−'}${Math.round(Math.abs(s) / 60)} min`);
+
+FIG.locate = {
+  init() {
+    const cv = $('#cvLoc');
+    cv.style.cursor = 'crosshair';
+    cv.addEventListener('click', e => {
+      const L = LOC.layout; if (!L) return;
+      const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+      const x = (px - L.mx) / L.S * 2 * LOC_HALF - LOC_HALF, y = LOC_HALF - (py - L.my) / L.S * 2 * LOC_HALF;
+      if (Math.abs(x) > LOC_HALF || Math.abs(y) > LOC_HALF) return;
+      const lim = LOC_HALF - 0.4;
+      LOC.R = [Math.max(-lim, Math.min(lim, x)), Math.max(-lim, Math.min(lim, y))];
+      LOC.moved = true;
+    });
+  },
+  draw(ctx, w, h, sec) {
+    const D = locCompute(), idx = sec.idx, sp = sec.sp;
+    const S = Math.max(100, Math.min(w - 16, h - 16)), mx = (w - S) / 2, my = (h - S) / 2;
+    LOC.layout = { mx, my, S };
+    const X = x => mx + (x + LOC_HALF) / (2 * LOC_HALF) * S, Y = y => my + (LOC_HALF - y) / (2 * LOC_HALF) * S, km = S / (2 * LOC_HALF);
+    const ik = LOC.key + '|' + C.accent;
+    if (LOC.imgKey !== ik) { LOC.img1 = locHeat(D.J1, C.accent); LOC.imgC = locHeat(D.JC, C.accent); LOC.imgKey = ik; }
+
+    // map background and grid
+    ctx.fillStyle = C.panel; ctx.fillRect(mx, my, S, S);
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath();
+    for (let g = -LOC_HALF + 2; g < LOC_HALF; g += 2) { ctx.moveTo(X(g), my); ctx.lineTo(X(g), my + S); ctx.moveTo(mx, Y(g)); ctx.lineTo(mx + S, Y(g)); }
+    ctx.stroke();
+
+    // heatmaps (flyover 1 alone in passage 2; both flyovers in passage 3)
+    ctx.save(); ctx.imageSmoothingEnabled = true;
+    if (idx === 2) { ctx.globalAlpha = ease(clamp01(sp * 2.5)); ctx.drawImage(LOC.img1, mx, my, S, S); }
+    if (idx >= 3) {
+      const e = ease(clamp01(sp * 2.5));
+      ctx.globalAlpha = 1 - e; ctx.drawImage(LOC.img1, mx, my, S, S);
+      ctx.globalAlpha = e; ctx.drawImage(LOC.imgC, mx, my, S, S);
+    }
+    ctx.restore();
+
+    // search region
+    ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5; ctx.globalAlpha = idx >= 2 ? 0.35 : 0.8;
+    ctx.beginPath(); ctx.arc(X(0), Y(0), 7 * km, 0, TAU); ctx.stroke(); ctx.restore();
+    if (idx <= 1 && !LOC.moved) label(ctx, 'recording made somewhere in here', X(0), Y(7) - 8, C.accent, 'center', 13, '600');
+
+    // flight tracks
+    const vFit = LOC_FLIGHTS[0].v;
+    ctx.save(); ctx.beginPath(); ctx.rect(mx, my, S, S); ctx.clip();
+    LOC_FLIGHTS.forEach((F, n) => {
+      const [ux, uy] = locDir(F);
+      let col = C.fg, lw = 1.6, alpha = 0.7, text = `${F.v} m/s · ${locTime(F.tq)}`, tcol = C.muted;
+      const speedOk = Math.abs(F.v - vFit) / vFit < 0.08;
+      if (idx >= 1) {
+        if (F.kind === 'f1') { col = C.accent2; lw = 2.8; alpha = 1; tcol = C.accent2; text = idx === 1 ? `${F.v} m/s · now: matches flyover 1` : 'flyover 1'; }
+        else if (F.kind === 'f2' && (idx === 1 || idx >= 3)) { col = C.accent3; lw = 2.4; alpha = 1; tcol = C.accent3; text = idx === 1 ? `${F.v} m/s · ${locTime(F.tq)}: matches flyover 2` : 'flyover 2'; }
+        else {
+          col = C.faint; lw = 1.2; alpha = 1;
+          text = idx === 1 ? (F.kind === 'f2' ? '' : speedOk ? `wrong time (${locTime(F.tq)})` : `${F.v} m/s, not ≈ ${vFit}`) : '';
+        }
+      }
+      ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(X(F.q[0] - 30 * ux), Y(F.q[1] - 30 * uy)); ctx.lineTo(X(F.q[0] + 30 * ux), Y(F.q[1] + 30 * uy)); ctx.stroke();
+      // plane glyph and label at an anchor point on the track, away from the recorder for the true flights
+      const sh = F.kind === 'f1' ? -3.2 : F.kind === 'f2' ? 2.6 : 0;
+      const ax = F.q[0] + sh * ux, ay = F.q[1] + sh * uy;
+      if (Math.abs(ax) < LOC_HALF - 0.3 && Math.abs(ay) < LOC_HALF - 0.3) {
+        plane(ctx, X(ax), Y(ay), -F.hdg * Math.PI / 180, F.kind === 'decoy' && idx >= 1 ? 8 : 10, col);
+        if (text) {
+          const nx = -uy, ny = ux, side = ny >= 0 ? 1 : -1;
+          const tx = X(ax + side * nx * 0.45), ty = Y(ay + side * ny * 0.45);
+          ctx.globalAlpha = 1;
+          label(ctx, text, tx, ty + 4, tcol, X(ax + side * nx) < X(ax) ? 'right' : 'left', 12, F.kind === 'decoy' ? '' : '600');
+        }
+      }
+    });
+    ctx.restore(); ctx.globalAlpha = 1;
+
+    // markers
+    const R = LOC.R, showTruth = idx >= 2 || LOC.moved;
+    if (idx === 2 && sp > 0.15) {
+      locStar(ctx, X(D.m1[0]), Y(D.m1[1]), 10, C.accent2);
+      const far = Math.hypot(D.m1[0] - D.m2[0], D.m1[1] - D.m2[1]) > 0.3;
+      if (far) locStar(ctx, X(D.m2[0]), Y(D.m2[1]), 10, C.accent2);
+      const top = D.m1[1] >= D.m2[1] ? D.m1 : D.m2, bot = top === D.m1 ? D.m2 : D.m1;
+      label(ctx, far ? 'equally good' : 'best spot', X(top[0]) + 14, Y(top[1]) - 8, C.accent2, 'left', 13, '600');
+      if (far) label(ctx, 'equally good', X(bot[0]) + 14, Y(bot[1]) - 8, C.accent2, 'left', 13, '600');
+    }
+    if (idx >= 3) {
+      const e = ease(clamp01(sp * 2.5));
+      ctx.globalAlpha = e; locStar(ctx, X(D.est[0]), Y(D.est[1]), 11, C.accent2);
+      label(ctx, 'best estimate', X(D.est[0]) + 14, Y(D.est[1]) - 10, C.accent2, 'left', 13, '600');
+      ctx.globalAlpha = 1;
+    }
+    if (showTruth) {
+      listener(ctx, X(R[0]), Y(R[1]), C.fg, '');
+      label(ctx, 'true recorder', X(R[0]) - 11, Y(R[1]) + 20, C.fg, 'right', 12, '600');
+    }
+
+    // frame, scale bar, legend
+    ctx.strokeStyle = C.faint; ctx.lineWidth = 1; ctx.strokeRect(mx + 0.5, my + 0.5, S - 1, S - 1);
+    const sx = mx + 16, sy = my + S - 18;
+    ctx.fillStyle = C.panel; ctx.globalAlpha = 0.85; ctx.fillRect(sx - 6, sy - 18, 2 * km + 12, 26); ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.fg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, sy - 4); ctx.lineTo(sx, sy); ctx.lineTo(sx + 2 * km, sy); ctx.lineTo(sx + 2 * km, sy - 4); ctx.stroke();
+    label(ctx, '2 km', sx + km, sy - 7, C.fg, 'center', 11);
+    label(ctx, 'synthetic map', mx + S - 12, my + 20, C.muted, 'right', 11);
+    if (idx >= 2) {
+      ctx.font = `12px ${SANS}`; const lw = ctx.measureText('stronger blue = lower error J').width;
+      ctx.fillStyle = C.panel; ctx.globalAlpha = 0.9; ctx.fillRect(mx + S - lw - 20, my + S - 28, lw + 14, 22); ctx.globalAlpha = 1;
+      label(ctx, 'stronger blue = lower error J', mx + S - 12, my + S - 12, C.muted, 'right', 12);
+    }
+
+    // caption
+    let cap;
+    if (idx === 0) cap = `${LOC_FLIGHTS.length} flights near the recording time`;
+    else if (idx === 1) cap = `2 of ${LOC_FLIGHTS.length} tracks match: one per flyover`;
+    else if (idx === 2) {
+      const sep = Math.hypot(D.m1[0] - D.m2[0], D.m1[1] - D.m2[1]);
+      cap = sep > 0.3 ? `One flyover: two spots ${fmt(sep, 1)} km apart, mirrored across the track` : 'One flyover: the recorder is almost under the track, so the two mirror spots merge';
+    }
+    else cap = `Two flyovers: estimate ${Math.round(D.err * 1000)} m from the true recorder`;
+    if (cap !== LOC.cap) { LOC.cap = cap; $('#capLoc').textContent = cap; }
+  },
+};
+
+
+/* ================================================================
+   Wiring
+   ================================================================ */
+function inView(el) { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; }
+function init() {
+  readColors();
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  mq.addEventListener && mq.addEventListener('change', readColors);
+  const bind = (id, key, conv, show) => {
+    const el = $('#' + id), out = $('#' + id + 'out');
+    const upd = () => { A.P[key] = conv(+el.value); out.textContent = show(A.P[key]); };
+    upd(); el.addEventListener('input', () => { upd(); stopAudio(); queueRebuild(); });
+  };
+  $('#pD').value = sliderFromD(A.P.d);
+  bind('pV', 'v', x => x, v => `${v} m/s`);
+  bind('pD', 'd', dFromSlider, d => `${d} m`);
+  bind('pF', 'f0', x => x, f => `${f} Hz`);
+  bind('pN', 'noise', x => x, n => n.toFixed(2));
+  $('#pHum').addEventListener('change', e => { A.P.hum = e.target.checked; stopAudio(); queueRebuild(); });
+  $('#reseed').addEventListener('click', () => { A.P.seed = (A.P.seed * 7919 + 13) % 100003; stopAudio(); queueRebuild(); });
+  $('#playBtn').addEventListener('click', playAudio);
+  $('#showFit').addEventListener('change', e => { TOOL.showFit = e.target.checked; });
+  setupScrolly();
+  renderMath($('#how'));
+  for (const name in FIG) FIG[name].init && FIG[name].init();
+  rebuild();
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
+    updateScroll();
+    if (inView($('#tool'))) drawTool(dt);
+    for (const sec of SECS) {
+      if (!sec.visible || !FIG[sec.name]) continue;
+      const { ctx, w, h } = fitCanvas(sec.cv);
+      FIG[sec.name].draw(ctx, w, h, sec, dt);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
