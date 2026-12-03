@@ -133,6 +133,8 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 .slider { display: flex; align-items: center; gap: 8px; min-width: 220px; }
 .slider output { font: 12px var(--mono); min-width: 3ch; color: var(--fg); }
 .slider label { white-space: nowrap; }
+.propctl { display: flex; flex-wrap: wrap; gap: 6px 18px; flex: 1; }
+.propctl .slider { min-width: 190px; flex: 1; }
 .fig.knobs { flex-direction: row; gap: 22px; }
 .figmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .knobpanel { width: 290px; flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
@@ -382,6 +384,14 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
       <canvas id="cvProps" aria-label="The shape and its circles on the left, one dial per coefficient on the right"></canvas>
       <div class="figbar">
         <div class="seg" id="segProps"><button data-m="move">move</button><button data-m="rotate">rotate + scale</button><button data-m="start">start point</button><button data-m="reverse">reverse</button></div>
+        <div class="propctl" id="ctlMove" hidden>
+          <div class="slider"><label for="pcRe">Re c</label><input type="range" id="pcRe" min="-0.4" max="0.4" step="0.01" value="0"><output id="pcReOut">0.00</output></div>
+          <div class="slider"><label for="pcIm">Im c</label><input type="range" id="pcIm" min="-0.4" max="0.4" step="0.01" value="0"><output id="pcImOut">0.00</output></div>
+        </div>
+        <div class="propctl" id="ctlRot" hidden>
+          <div class="slider"><label for="pcS">s</label><input type="range" id="pcS" min="0.4" max="1.6" step="0.01" value="1"><output id="pcSOut">1.00</output></div>
+          <div class="slider"><label for="pcTh">θ</label><input type="range" id="pcTh" min="-3.14" max="3.14" step="0.01" value="0"><output id="pcThOut">0°</output></div>
+        </div>
       </div>
     </div>
     <div class="steps">
@@ -390,10 +400,10 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
         <p>Simple changes to the shape are simple changes to its coefficients. Each dial on the right is one $X[k]$; the faint arrow marks where it started.</p>
       </div>
       <div class="stp">
-        <p>Sliding the shape adds the same number to every sample, so only $X[0]$ moves. None of the circles notice.</p>
+        <p>Sliding the shape adds the same number $c$ to every sample, so only $X[0]$ moves. Drag the sliders under the figure; none of the circles notice.</p>
       </div>
       <div class="stp">
-        <p>Rotating by $\theta$ and scaling by $s$ multiplies every sample by $s\,e^{i\theta}$, so every coefficient turns and stretches together.</p>
+        <p>Rotating by $\theta$ and scaling by $s$ multiplies every sample by $s\,e^{i\theta}$, so every coefficient turns and stretches together. Try the $s$ and $\theta$ sliders.</p>
       </div>
       <div class="stp">
         <p>Starting the walk $m$ samples later is a time shift: $x[n+m]$ has coefficients $e^{i\omega_0 k m}X[k]$. Each dial turns in proportion to its $k$.</p>
@@ -1691,19 +1701,19 @@ function dial(ctx, cx, cy, R, ghost, cur, scaleMag, hi) {
 }
 
 /* ---------------- 6. moving the shape moves the coefficients ---------------- */
-const PR = { t: 0, tau: 0, manual: null, shown: undefined };
+const PR = { t: 0, tau: 0, manual: null, shown: undefined, cRe: 0, cIm: 0, s: 1, th: 0 };
 FIG.props = {
   onStep() { PR.manual = null; PR.tau = 0; },
   draw(ctx, w, h, sec, dt) {
     const N = S.N;
     PR.t = (PR.t + dt * N / 14) % N; PR.tau += dt;
     const mode = PR.manual || [null, 'move', 'rotate', 'start', 'reverse'][Math.min(4, sec.idx)];
-    if (mode !== PR.shown) { PR.shown = mode; segSync('segProps', mode); }
+    if (mode !== PR.shown) { PR.shown = mode; segSync('segProps', mode); $('#ctlMove').hidden = mode !== 'move'; $('#ctlRot').hidden = mode !== 'rotate'; }
     const bb = S.bbox, span = Math.max(bb.x1 - bb.x0, bb.y1 - bb.y0), cx0 = (bb.x0 + bb.x1) / 2, cy0 = (bb.y0 + bb.y1) / 2;
     let c = [0, 0], a = [1, 0], m = 0, r = 1, th = 0, sc = 1;
     const ph = PR.tau;
-    if (mode === 'move') c = [0.22 * span * Math.sin(ph * 0.9), 0.15 * span * Math.sin(ph * 1.3)];
-    else if (mode === 'rotate') { th = 0.75 * Math.sin(ph * 0.8); sc = 1 + 0.28 * Math.sin(ph * 0.53); a = [sc * Math.cos(th), sc * Math.sin(th)]; }
+    if (mode === 'move') c = [PR.cRe * span, PR.cIm * span];
+    else if (mode === 'rotate') { th = PR.th; sc = PR.s; a = [sc * Math.cos(th), sc * Math.sin(th)]; }
     else if (mode === 'start') m = Math.round(N / 3 * (1 - Math.cos(ph * 0.7)) / 2);
     else if (mode === 'reverse') r = -1;
     // x'[n] = c + a * x[m + r n]   <=>   X'[k] = a * X[r k] * e^{i w0 (r k) m} + c * delta[k]
@@ -1739,8 +1749,8 @@ FIG.props = {
     let scaleMag = 1e-9; for (const k of ks) scaleMag = Math.max(scaleMag, term(k).mag);
     const head = {
       null: 'each dial is one X[k], k = −5 … 5',
-      move: 'X′[0] = X[0] + c,  every other X′[k] = X[k]',
-      rotate: `X′[k] = s·e^(iθ)·X[k],   s = ${sc.toFixed(2)},  θ = ${th.toFixed(2)}`,
+      move: `X′[0] = X[0] + c,   c = ${c[0].toFixed(1)} ${c[1] < 0 ? '−' : '+'} ${Math.abs(c[1]).toFixed(1)}i`,
+      rotate: `X′[k] = s·e^(iθ)·X[k],   s = ${sc.toFixed(2)},  θ = ${Math.round(th * 180 / Math.PI)}°`,
       start: `X′[k] = e^(iω₀km)·X[k],   m = ${m}`,
       reverse: 'X′[k] = X[−k]',
     }[mode];
@@ -2080,6 +2090,10 @@ function init() {
   $('#k5').addEventListener('input', e => { K5.manualK = +e.target.value; });
 
   document.querySelectorAll('#segProps button').forEach(b => b.addEventListener('click', () => { PR.manual = b.dataset.m; PR.tau = 0; }));
+  [['pcRe', 'cRe', x => x.toFixed(2)], ['pcIm', 'cIm', x => x.toFixed(2)], ['pcS', 's', x => x.toFixed(2)], ['pcTh', 'th', x => Math.round(x * 180 / Math.PI) + '°']].forEach(([id, key, f]) => {
+    const el = $('#' + id);
+    el.addEventListener('input', () => { PR[key] = +el.value; $('#' + id + 'Out').textContent = f(+el.value); });
+  });
   document.querySelectorAll('#segFilt button').forEach(b => b.addEventListener('click', () => { FL.manual = b.dataset.m; }));
   $('#symM').addEventListener('input', e => { SY.manualM = +e.target.value; $('#symMout').textContent = e.target.value; });
 
