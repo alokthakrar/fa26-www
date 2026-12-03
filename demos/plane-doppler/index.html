@@ -232,13 +232,17 @@ table.fit td.fitv { color: var(--accent2); font-weight: 600; }
   <section class="scrolly" data-sec="stft">
     <div class="fig">
       <canvas id="cvStft" aria-label="A chunk of the recording, its DFT, and the spectrogram built column by column"></canvas>
-      <div class="figbar"><span class="figcap" id="capStft"></span></div>
+      <div class="figbar">
+        <div class="slider"><label for="stftT">chunk length</label><input type="range" id="stftT" min="0" max="1" step="0.001" value="0.611"><output id="stftTout">0.80 s</output></div>
+        <span class="figcap" id="capStft"></span>
+      </div>
     </div>
     <div class="steps">
       <div class="stp">
         <h2>One DFT per chunk</h2>
         <p>A single DFT of the whole recording says which pitches occur but not when. So take a short chunk, window it, and transform that:</p>
-        $$X(m,k) = \sum_{n=0}^{L-1} w[n]\,x[n+mH]\,e^{-i\frac{2\pi}{L}kn}.$$
+        $$X(\textcolor{#e0731f}{m},\textcolor{#3d74d6}{k}) = \sum_{n=0}^{L-1} w[n]\,x[n+\textcolor{#e0731f}{m}H]\,e^{-i\frac{2\pi}{L}\textcolor{#3d74d6}{k}n}.$$
+        <p>Here $\textcolor{#e0731f}{m}$ picks the chunk, so it is time, and $\textcolor{#3d74d6}{k}$ picks the frequency.</p>
       </div>
       <div class="stp">
         <p>Each chunk becomes one column. Sliding the chunk along builds the spectrogram, and the plane shows up as a bright line that falls.</p>
@@ -313,8 +317,8 @@ table.fit td.fitv { color: var(--accent2); font-weight: 600; }
       </div>
       <div class="stp">
         <p>Along a straight track the gap opens at</p>
-        $$v_r(t) = \frac{v^2\,(t - t_{\text{cpa}})}{\sqrt{d^2 + v^2\,(t - t_{\text{cpa}})^2}},$$
-        <p>and the heard pitch is $f(t) = f_0\,c\,/\,(c + v_r(t))$. Four numbers, $f_0$, $v$, $d$ and $t_{\text{cpa}}$, set the whole curve. Try the sliders.</p>
+        $$v_r(t) = \frac{\textcolor{#e0731f}{v}^2\,(t - \textcolor{#9054cc}{t_{\text{cpa}}})}{\sqrt{\textcolor{#2f9a5e}{d}^2 + \textcolor{#e0731f}{v}^2\,(t - \textcolor{#9054cc}{t_{\text{cpa}}})^2}},$$
+        <p>and the heard pitch is $f(t) = \textcolor{#3d74d6}{f_0}\,c\,/\,(c + v_r(t))$. Four numbers set the whole curve: the engine pitch $\textcolor{#3d74d6}{f_0}$, the speed $\textcolor{#e0731f}{v}$, the closest distance $\textcolor{#2f9a5e}{d}$ and the time of closest approach $\textcolor{#9054cc}{t_{\text{cpa}}}$. Try the sliders.</p>
       </div>
     </div>
   </section>
@@ -932,7 +936,19 @@ FIG.doppler = {
 /* ---- 20_stft.js ---- */
 // One DFT per chunk: waveform with the current chunk, that chunk's DFT, and the spectrogram filled up to it.
 (() => {
-  const ST = { key: -1, lo: 0, hi: 1, env: null, envW: 0, capKey: '' };
+  const ST = { key: -1, lo: 0, hi: 1, env: null, envW: 0, capKey: '', T: 0.8, specKey: '', spec: null, img: null };
+  const tFromU = u => 0.1 * Math.pow(30, u);   // chunk length slider: 0.1 s .. 3 s, log scale
+  // the section's own spectrogram at the chosen chunk length (the tool's when it matches)
+  function stSpec() {
+    const key = A.version + ':' + ST.T.toFixed(3);
+    if (ST.specKey !== key) {
+      ST.specKey = key;
+      if (Math.abs(ST.T - A.T) < 1e-3) { ST.spec = A.spec; ST.img = A.img; }
+      else { ST.spec = stft(A.x, A.fs, ST.T, { fmin: 40, fmax: 450, frames: 240 }); ST.img = specCanvas(ST.spec.S, ST.spec); }
+      ST.lo = pct(ST.spec.S, 0.5); ST.hi = pct(ST.spec.S, 0.999); ST.capKey = '';
+    }
+    return ST.spec;
+  }
 
   // min/max envelope of the waveform, one pair per pixel column
   function envelope(x, cols) {
@@ -947,10 +963,14 @@ FIG.doppler = {
   }
 
   FIG.stft = {
+    init() {
+      const el = $('#stftT'), out = $('#stftTout');
+      el.addEventListener('input', () => { ST.T = tFromU(+el.value); out.textContent = ST.T.toFixed(2) + '\u00a0s'; });
+    },
     draw(ctx, w, h, sec) {
       if (!A.spec) return;
-      const spec = A.spec, nf = spec.nf, nb = spec.nb;
-      if (ST.key !== A.version) { ST.key = A.version; ST.lo = pct(spec.S, 0.5); ST.hi = pct(spec.S, 0.999); ST.env = null; ST.capKey = ''; }
+      const spec = stSpec(), nf = spec.nf, nb = spec.nb;
+      if (ST.key !== A.version) { ST.key = A.version; ST.env = null; ST.capKey = ''; }
       const m = sec.idx === 0 ? 0 : sec.idx === 1 ? Math.min(nf - 1, Math.floor(clamp01(sec.sp * 1.15) * (nf - 1))) : nf - 1;
 
       // layout
@@ -976,7 +996,7 @@ FIG.doppler = {
       label(ctx, `chunk m = ${m}`, cx0, wave.y - 10, C.accent2, cx0 > w * 0.75 ? 'right' : 'left', 13, '600');
 
       // spectrogram, uncovered up to frame m
-      const sv = drawSpec(ctx, A.img, spec, sp);
+      const sv = drawSpec(ctx, ST.img, spec, sp);
       const xm = sv.X(spec.times[m] + spec.hop / 2);
       if (m < nf - 1) { ctx.fillStyle = C.bg; ctx.fillRect(xm, sp.y - 1, sp.x + sp.w - xm + 1, sp.h + 2); ctx.strokeStyle = C.line; ctx.strokeRect(sp.x, sp.y, sp.w, sp.h); }
       ctx.strokeStyle = C.accent2; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sv.X(spec.times[m]), sp.y); ctx.lineTo(sv.X(spec.times[m]), sp.y + sp.h); ctx.stroke();
@@ -1004,7 +1024,7 @@ FIG.doppler = {
         if (A.P.hum) for (const f of [60, 120, 180]) label(ctx, `hum ${f} Hz`, sp.x + sp.w - 8, sv.Y(f) - 5, '#ffffff', 'right', 12, '600');
       }
 
-      const capKey = A.version + ':' + m;
+      const capKey = ST.specKey + ':' + m;
       if (ST.capKey !== capKey) {
         ST.capKey = capKey;
         $('#capStft').textContent = `chunk L = ${spec.T.toFixed(2)} s (${spec.L} samples), Hann window, hop H = ${spec.hop.toFixed(2)} s, frame m = ${m} of ${nf - 1}`;
