@@ -168,7 +168,7 @@ table.fit td.fitv { color: var(--accent2); font-weight: 600; }
     <h2>Can you find where this was filmed?</h2>
     <p>One minute from a security camera. All anyone was told: it was filmed on September 8, somewhere in the continental United States. The picture is a tree line.</p>
     <p>Before scrolling on, how would you find the place?</p>
-    <p class="small">From Colsto's geolocation challenge. The answer is at the bottom of this page.</p>
+    <p class="small">The answer is at the bottom of this page.</p>
   </div>
   <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/4CxVxuMVkMc" title="The challenge clip: one minute from a security camera" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 </section>
@@ -406,7 +406,7 @@ table.fit td.fitv { color: var(--accent2); font-weight: 600; }
     <div class="steps">
       <div class="stp">
         <h2>The answer</h2>
-        <p>Colsto started where you did: a date, and somewhere in the continental US. The clues were two faint plane curves in the clip's audio, 920 seconds apart. Thousands of flights crossed the country that afternoon.</p>
+        <p>We can start with just a date, and the knowledge that it's somewhere in the continental US. The clues are two faint plane curves in the clip's audio, 920 seconds apart. Thousands of flights crossed the country that afternoon.</p>
       </div>
       <div class="stp">
         <p>The curves come from propellers, not jet engines, so the jets go first.</p>
@@ -421,23 +421,23 @@ table.fit td.fitv { color: var(--accent2); font-weight: 600; }
         <p>Scoring each of those against the full curves, least squares again, leaves one: the north shore of Long Island.</p>
       </div>
       <div class="stp">
-        <p>The clip was filmed in Oyster Bay, New York. Colsto published the town, and Street View then showed the same tree line and the camera on its pole.</p>
+        <p>The clip was filmed in Oyster Bay, New York. Street View corroborates it: the same tree line, and the camera on its pole.</p>
       </div>
     </div>
   </section>
 
-  <section class="vidblock" aria-label="Colsto's search">
+  <section class="vidblock" aria-label="The original search">
     <div>
-      <h2>His heatmap</h2>
-      <p>Colsto's own search over every candidate spot, scored by how well each one's predicted curves match the recording.</p>
-      <p class="small">From "I discovered a sound that leaks your exact location" by Colsto. The scoring and refinement steps start around 18:14 and 20:12.</p>
+      <h2>The original search</h2>
+      <p>The full search on the real clip: every candidate spot, scored by how well its predicted curves match the recording.</p>
+      <p class="small">The scoring and refinement steps start around 18:14 and 20:12.</p>
     </div>
-    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/UytYrhYLOKI?start=1094" title="Colsto: I discovered a sound that leaks your exact location" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/UytYrhYLOKI?start=1094" title="The original search on the real clip" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   </section>
 
   <div class="outro">
-    <p>The first three steps need nothing but the audio, and the last only adds public flight data and a timestamp. That makes this worth a minute of discussion: who could misuse a tool that locates recordings, and what defenses exist?</p>
-    <p style="font-size:15px">The tool and the interactive figures use simulated flyovers, flights and maps. The challenge and its answer are from <a href="https://www.youtube.com/watch?v=UytYrhYLOKI" target="_blank" rel="noopener">Colsto's video</a>; the Livermore figures are from a real recording. Method after <a href="https://github.com/1337isnot1337/DOPPLERGEIST" target="_blank" rel="noopener">Dopplergeist</a>.</p>
+    <p style="font-size:15px">The tool and the interactive figures use simulated flyovers, flights and maps. The Livermore figures are from a real recording.</p>
+    <p style="font-size:15px">Credit: the challenge clip and the general approach are from Colsto, in <a href="https://www.youtube.com/watch?v=UytYrhYLOKI" target="_blank" rel="noopener">I discovered a sound that leaks your exact location</a>. Implementation details follow <a href="https://github.com/1337isnot1337/DOPPLERGEIST" target="_blank" rel="noopener">Dopplergeist</a>, an open reconstruction of the method.</p>
   </div>
 </article>
 
@@ -1871,7 +1871,7 @@ FIG.locate = {
 };
 
 /* ---- 90_answer.js ---- */
-// The answer: a real map of the continental US, an illustrative set of flights, and the filters from Colsto's
+// The answer: a real map of the continental US, an illustrative set of flights, and the filters from the original
 // method narrowing them down, then a zoom to the town he published. Town level only: he did not publish the
 // camera's coordinates, so there is no pin on a specific property. The flights are simulated for illustration.
 const OB = [40.8715, -73.532];   // Oyster Bay, NY (town)
