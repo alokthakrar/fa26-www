@@ -284,10 +284,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
         <p>Turning the kernel on its side catches horizontal edges, and together the two outputs form the gradient $\nabla x \approx (G_x, G_y)$. Its magnitude $\sqrt{G_x^2 + G_y^2}$ lights up every edge no matter which way it runs, which is exactly the outline we are after.</p>
       </div>
       <div class="stp">
-        <p>Corners take one more idea. Collect the gradients in a small window into the matrix $M = \sum \nabla x\,\nabla x^{\top}$. On a flat patch both eigenvalues of $M$ are small. Along an edge every gradient points the same way, so one eigenvalue is large. At a corner the gradients point two ways and both are large, which is what the Harris score $\lambda_1\lambda_2 - \kappa(\lambda_1+\lambda_2)^2$ rewards.</p>
-      </div>
-      <div class="stp">
-        <p>The demo itself takes a shortcut: it thresholds the image and walks pixel by pixel around the boundary of the shape. That boundary, drawn here in orange, runs right along the ridge of the gradient. Hold on to the corners, because they come back at the very end.</p>
+        <p>Corners are where the gradient points two ways at once, so a corner detector looks for windows where both eigenvalues of $M = \sum \nabla x\,\nabla x^{\top}$ are large.</p>
       </div>
     </div>
   </section>
@@ -392,10 +389,10 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
         <p>Keep only the terms with $|k| \le K$ and let $K$ grow. The slow circles lay down the overall shape first, and each faster one adds finer detail on top.</p>
       </div>
       <div class="stp">
-        <p>Now watch the magnified corner. A sharp turn is a sudden change of direction, and sudden change is high-frequency content: only a circle that spins fast can swing the tip around that quickly. With a handful of terms the corner comes out rounded, just as a square wave built from a few harmonics has soft edges.</p>
+        <p>Sharp corners are the last to appear. A sudden turn is high-frequency content, so only fast circles can make it, and with few terms the corner comes out rounded.</p>
       </div>
       <div class="stp">
-        <p>The spectrum underneath tells the same story. Smooth stretches of the outline live in the low $|k|$ terms, and the long tail of small high $|k|$ terms is what the corners are made of. Since $\frac{1}{N}\sum_n |x[n]|^2 = \sum_k |X[k]|^2$, those bars measure how much of the shape each circle carries, and cutting the tail costs exactly the corners.</p>
+        <p>In the spectrum, those fast circles are the long tail of small terms at large $|k|$. Cutting the tail costs exactly the corners.</p>
       </div>
       <div class="stp">
         <p>With all $N$ terms the tip passes through every sample exactly. Taking $k$ from $-N/2$ to $N/2-1$ keeps each circle as slow as it can be, so the motion between samples stays smooth. Try a star or a word in the <a href="#demo">demo</a> to see the corners fight back.</p>
@@ -1251,7 +1248,7 @@ FIG.edges = {
   onStep() { E.manual = null; },
   mode(sec) {
     if (E.manual) return E.manual;
-    const i = sec.idx; return i <= 2 ? 'gx' : i === 3 ? (sec.sp < 0.4 ? 'gy' : 'mag') : i === 4 ? 'corner' : 'mag';
+    const i = sec.idx; return i <= 2 ? 'gx' : i === 3 ? (sec.sp < 0.4 ? 'gy' : 'mag') : 'corner';
   },
   draw(ctx, w, h, sec, dt) {
     prepEdges(); if (!E.W) return;
@@ -1288,19 +1285,6 @@ FIG.edges = {
     const outName = { gx: 'Gx = h * x  (orange +, blue −)', gy: 'Gy, the kernel turned on its side', mag: 'gradient magnitude |∇x|', corner: 'Harris score  (orange: corner, blue: edge)' }[mode];
     label(ctx, 'image x[m, n]', x0, top - 8, C.muted, 'left', 12.5);
     label(ctx, outName, x1, top - 8, C.muted, 'left', 12.5);
-
-    if (!E.manual && sec.idx === 5 && S.lastImgPath) {
-      const P = S.lastImgPath, cr = E.crop;
-      ctx.strokeStyle = C.accent2; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
-      for (const gx0 of [x0, x1]) {
-        ctx.beginPath();
-        P.pts.forEach(([px, py], j) => {
-          const X = gx0 + ((px + 0.5) * cr.a - cr.sx) * cr.f * cs, Y = top + ((py + 0.5) * cr.a - cr.sy) * cr.f * cs;
-          j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
-        });
-        ctx.closePath(); ctx.stroke();
-      }
-    }
 
     const r = mode === 'corner' ? 2 : 1;
     ctx.strokeStyle = C.accent2; ctx.lineWidth = 2.2;
