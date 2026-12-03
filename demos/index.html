@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demos · EE66 Fall 2026</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root {
+  --bg: #fbfbf9; --panel: #ffffff; --fg: #1c1d20; --muted: #686a70; --line: #e7e7e3; --accent: #2257b0;
+  --serif: "STIX Two Text", Georgia, serif; --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121315; --panel: #18191c; --fg: #e8e8e4; --muted: #9d9fa5; --line: #27292d; --accent: #7fa9ff; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--sans); }
+main { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+.back { color: var(--muted); text-decoration: none; font-size: 14px; }
+.back:hover { color: var(--accent); }
+h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(34px, 6vw, 48px); line-height: 1.05; margin: 18px 0 8px; }
+.intro { font-family: var(--serif); font-size: 19px; color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+.demo { display: block; text-decoration: none; color: inherit; border-top: 1px solid var(--line); padding: 22px 0; }
+.demo:last-child { border-bottom: 1px solid var(--line); }
+.demo h2 { font-family: var(--serif); font-weight: 600; font-size: 26px; margin: 0 0 6px; color: var(--accent); }
+.demo p { margin: 0; font-family: var(--serif); font-size: 18px; max-width: 40em; }
+.demo .meta { font-size: 13px; color: var(--muted); margin-top: 8px; font-family: var(--sans); }
+.demo:hover h2 { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← EE66, Fall 2026</a>
+  <h1>Demos</h1>
+  <p class="intro">Interactive companions to lecture. They run in the browser, so you can poke at them during class or on your own.</p>
+  <a class="demo" href="fourier-circles/">
+    <h2>Fourier Circles</h2>
+    <p>Any closed curve, even one traced from a photo or a word you type, is a sum of circles spinning at whole-number speeds. Walks through edge detection by convolution, the outline as a periodic signal, the DTFS coefficients, and why sharp corners need fast circles.</p>
+    <div class="meta">DTFS · convolution · edge and corner detection</div>
+  </a>
+</main>
+</body>
+</html>

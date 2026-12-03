@@ -1,0 +1,1786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fourier Circles · EE66 Demos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Pacifico&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+/* Layout: a masthead, a full-width working demo, then a long article where short passages
+   scroll past a sticky figure that animates with them. */
+:root {
+  --bg: #fbfbf9; --panel: #ffffff; --fg: #1c1d20; --muted: #686a70; --faint: #d4d5d8; --line: #e7e7e3;
+  --accent: #2257b0; --accent2: #d35f12; --circle: rgba(28,29,32,.24); --arm: rgba(28,29,32,.6); --orig: rgba(28,29,32,.15);
+  --chip: #f1f1ed; --dark: 0; color-scheme: light;
+  --serif: "STIX Two Text", "STIX Two", Georgia, serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121315; --panel: #18191c; --fg: #e8e8e4; --muted: #9d9fa5; --faint: #3a3c41; --line: #27292d;
+    --accent: #7fa9ff; --accent2: #ff9b55; --circle: rgba(232,232,228,.22); --arm: rgba(232,232,228,.62); --orig: rgba(232,232,228,.17);
+    --chip: #222327; --dark: 1; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121315; --panel: #18191c; --fg: #e8e8e4; --muted: #9d9fa5; --faint: #3a3c41; --line: #27292d;
+  --accent: #7fa9ff; --accent2: #ff9b55; --circle: rgba(232,232,228,.22); --arm: rgba(232,232,228,.62); --orig: rgba(232,232,228,.17);
+  --chip: #222327; --dark: 1; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+button, select, input { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stp { transition: none !important; } }
+
+/* ---------- masthead ---------- */
+.masthead {
+  max-width: 1320px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 32px; flex-wrap: wrap;
+  padding-block: 40px 22px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.masthead h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(36px, 5vw, 56px); line-height: 1; margin: 0; letter-spacing: -.012em; }
+.masthead p { font-family: var(--serif); font-size: 19px; line-height: 1.45; color: var(--muted); max-width: 33em; margin: 10px 0 0; }
+.masthead .jump { color: var(--accent); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.masthead .jump:hover { text-decoration: underline; }
+
+/* ---------- demo ---------- */
+#demo {
+  display: grid; grid-template-columns: minmax(0, 1fr) 330px; height: min(84vh, 840px); min-height: 540px;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.stage-wrap { position: relative; min-height: 0; }
+#stage { width: 100%; height: 100%; display: block; }
+.hud { position: absolute; left: 16px; bottom: 12px; color: var(--muted); font: 12px var(--mono); pointer-events: none; }
+.drawhint { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 6px 12px; border-radius: 4px; font-size: 13px; pointer-events: none; }
+#dropOverlay {
+  position: fixed; inset: 10px; border: 2px dashed var(--accent); border-radius: 10px; z-index: 50;
+  display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 24px; color: var(--accent);
+  background: color-mix(in srgb, var(--bg) 88%, transparent); pointer-events: none;
+}
+.panel { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 2px 18px 22px; }
+.group { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.group:last-child { border-bottom: 0; }
+.group h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.drop { display: block; border: 1px dashed var(--faint); border-radius: 6px; padding: 12px; text-align: center; cursor: pointer; color: var(--muted); }
+.drop:hover { border-color: var(--accent); color: var(--fg); }
+.drop strong { color: var(--fg); font-weight: 500; }
+.spell { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
+.spell input, select, input[type=number] { background: var(--panel); border: 1px solid var(--faint); border-radius: 4px; padding: 4px 8px; min-width: 0; }
+.chiplabel { font-size: 12px; color: var(--muted); margin-bottom: -2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+button.btn, .chips button {
+  border: 1px solid var(--faint); background: var(--panel); padding: 4px 10px; border-radius: 4px; cursor: pointer;
+}
+button.btn:hover, .chips button:hover { border-color: var(--muted); }
+.chips button.on { border-color: var(--accent); color: var(--accent); }
+button.primary { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+input[type=range] { accent-color: var(--accent); width: 100%; min-width: 0; }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
+#thumb { width: 100%; height: 150px; display: block; border-radius: 4px; background: var(--bg); }
+.status { font-size: 12.5px; color: var(--muted); min-height: 1.4em; }
+.status.err { color: var(--accent2); }
+.row { display: grid; grid-template-columns: 88px minmax(0, 1fr) 52px; align-items: center; gap: 8px; }
+.row label { color: var(--muted); }
+.row output { text-align: right; font: 12px var(--mono); }
+.radios { display: flex; gap: 4px 14px; flex-wrap: wrap; }
+.radios label, .checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.stat { font: 12px/1.5 var(--mono); color: var(--muted); }
+.tip { font-size: 12px; color: var(--muted); margin: 0; }
+
+/* ---------- article ---------- */
+.lede {
+  max-width: 40rem; margin: 80px auto 0; font-family: var(--serif); font-size: 21px; line-height: 1.55;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.lede p { margin: 0; }
+.scrolly {
+  display: grid; grid-template-columns: minmax(280px, 390px) minmax(0, 1fr); column-gap: 56px; max-width: 1320px; margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.scrolly + .scrolly { border-top: 1px solid var(--line); }
+.steps { grid-column: 1; grid-row: 1; padding: 34vh 0 65vh; min-width: 0; }
+.stp { font-family: var(--serif); font-size: 19px; line-height: 1.6; margin: 0 0 58vh; opacity: .28; transition: opacity .35s ease; }
+.stp:last-child { margin-bottom: 0; }
+.stp.on { opacity: 1; }
+.stp h2 { font-family: var(--serif); font-weight: 600; font-size: 31px; line-height: 1.12; margin: 0 0 14px; text-wrap: balance; letter-spacing: -.005em; }
+.stp p { margin: 0 0 12px; }
+.stp p:last-child { margin-bottom: 0; }
+.stp .katex { font-size: 1.07em; }
+.stp .katex-display { margin: 14px 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.fig {
+  grid-column: 2; grid-row: 1; position: sticky; top: 0; height: 100vh; padding-block: 5vh 4vh;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.fig canvas, .figmain canvas { flex: 1; min-height: 0; width: 100%; display: block; }
+.figbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 13px; color: var(--muted); min-height: 30px; }
+.figbar .grow { flex: 1; }
+.figcap { font-size: 15px; color: var(--fg); }
+.figcap .katex { font-size: 1.05em; }
+.seg { display: inline-flex; border: 1px solid var(--faint); border-radius: 4px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 4px 10px; cursor: pointer; color: var(--muted); }
+.seg button + button { border-left: 1px solid var(--faint); }
+.seg button.on { background: var(--fg); color: var(--bg); }
+.slider { display: flex; align-items: center; gap: 8px; min-width: 220px; }
+.slider output { font: 12px var(--mono); min-width: 3ch; color: var(--fg); }
+.fig.knobs { flex-direction: row; gap: 22px; }
+.figmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.knobpanel { width: 290px; flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.kphead { display: flex; gap: 6px; }
+.kphead select { flex: 1; }
+.knob, .knobcols { display: grid; grid-template-columns: 10px 48px minmax(0, 1fr) minmax(0, 1fr); gap: 2px 8px; align-items: center; }
+.knobcols { color: var(--muted); font-size: 12px; }
+.knob { border-top: 1px solid var(--line); padding-top: 5px; }
+.knob .sw { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.knob .kk { font: 13px var(--mono); }
+.knob input[type=range] { accent-color: var(--c); }
+.knob output { grid-column: 3 / 5; font: 11.5px var(--mono); color: var(--muted); }
+.outro {
+  max-width: 40rem; margin: 0 auto; padding-block: 0 120px; font-family: var(--serif); font-size: 19px; line-height: 1.6; color: var(--muted);
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+@media (max-width: 900px) {
+  #demo { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .stage-wrap { height: 60vh; }
+  .panel { border-left: 0; border-top: 1px solid var(--line); }
+  .scrolly { grid-template-columns: minmax(0, 1fr); }
+  .fig { grid-column: 1; height: 62vh; z-index: 1; background: var(--bg); padding-block: 10px; }
+  .fig.knobs { flex-direction: column; height: 86vh; }
+  .knobpanel { width: auto; max-height: 38%; }
+  .steps { grid-column: 1; position: relative; z-index: 2; padding: 66vh 0 30vh; }
+  .stp { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; font-size: 17px; opacity: 1; margin-bottom: 70vh; }
+  .stp h2 { font-size: 25px; }
+}
+</style>
+</head>
+<body>
+<div id="dropOverlay" hidden>Drop the image to trace its outline</div>
+
+<header class="masthead">
+  <div>
+    <a class="back" href="../" style="display:inline-block;margin-bottom:14px;color:var(--muted);text-decoration:none;font-size:14px">← EE66 demos</a>
+    <h1>Fourier Circles</h1>
+    <p>Any closed curve, even one traced out of a photograph, is a sum of circles spinning at whole-number speeds. Load a shape here, then scroll down to see why it works.</p>
+  </div>
+  <a class="jump" href="#how">How it works ↓</a>
+</header>
+
+<section id="demo">
+  <div class="stage-wrap">
+    <canvas id="stage" aria-label="Spinning circles tracing the current shape"></canvas>
+    <div class="hud" id="hud"></div>
+    <div class="drawhint" id="drawHint" hidden>Draw one closed shape. Release to finish, Esc to cancel.</div>
+  </div>
+  <aside class="panel">
+    <div class="group">
+      <h3>Shape</h3>
+      <label class="drop" id="dropZone">
+        <input type="file" id="file" accept="image/*" hidden>
+        <strong>Drop an image</strong> anywhere, click to choose one, or paste
+      </label>
+      <div class="spell">
+        <input type="text" id="spellText" maxlength="24" placeholder="Spell a word" aria-label="Word to spell">
+        <select id="spellFont" aria-label="Lettering style"><option value="script">Script</option><option value="serif">Serif</option><option value="sans">Sans</option></select>
+        <button class="btn" id="spellBtn">Spell</button>
+      </div>
+      <div class="chiplabel">Outlines</div>
+      <div class="chips" id="samples">
+        <button data-sample="pi">π</button>
+        <button data-sample="heart">Heart</button>
+        <button data-sample="star">Star</button>
+        <button data-sample="note">♪</button>
+        <button data-sample="elephant">🐘</button>
+        <button id="drawBtn">✎ Draw</button>
+      </div>
+      <div class="chiplabel">Curves that cross themselves</div>
+      <div class="chips" id="curves">
+        <button data-curve="eight">Figure eight</button>
+        <button data-curve="trefoil">Trefoil</button>
+        <button data-curve="spiro">Spirograph</button>
+      </div>
+      <canvas id="thumb"></canvas>
+      <div class="status" id="status"></div>
+    </div>
+    <div class="group" id="outlineGroup">
+      <h3>Outline</h3>
+      <div class="radios" id="traceMode">
+        <label><input type="radio" name="trace" value="largest" checked> largest piece</label>
+        <label><input type="radio" name="trace" value="all"> every piece, joined</label>
+      </div>
+      <div class="row"><label for="thr">Threshold</label><input type="range" id="thr" min="1" max="254" value="128"><output id="thrOut"></output></div>
+      <div class="row"><label for="close">Fill gaps</label><input type="range" id="close" min="0" max="6" value="1"><output id="closeOut"></output></div>
+      <div class="row"><label for="smooth">Smoothing</label><input type="range" id="smooth" min="0" max="10" value="2"><output id="smoothOut"></output></div>
+      <div class="btnrow">
+        <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="invert"> Invert</label>
+        <button class="btn" id="autoThr">Auto threshold</button>
+      </div>
+    </div>
+    <div class="group">
+      <h3>Fourier series</h3>
+      <div class="row"><label for="Nsel">Samples N</label>
+        <select id="Nsel"><option>64</option><option>128</option><option selected>256</option><option>512</option><option>1024</option></select><span></span></div>
+      <div class="row"><label for="count">Circles</label><input type="range" id="count" min="1" max="256" value="41"><output id="countOut"></output></div>
+      <div class="radios">
+        <label><input type="radio" name="keep" value="freq" checked> slowest first</label>
+        <label><input type="radio" name="keep" value="mag"> largest first</label>
+      </div>
+      <div class="row"><label for="speed">Loop time</label><input type="range" id="speed" min="3" max="60" value="14"><output id="speedOut"></output></div>
+      <div class="stat" id="energy"></div>
+    </div>
+    <div class="group">
+      <h3>View</h3>
+      <div class="checks">
+        <label><input type="checkbox" id="vCircles" checked> Circles</label>
+        <label><input type="checkbox" id="vOrig" checked> Original outline</label>
+        <label><input type="checkbox" id="vSamples"> Sample points</label>
+        <label><input type="checkbox" id="vFollow"> Follow the pen</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" id="play">Pause</button>
+        <button class="btn" id="restart">Restart</button>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<article id="how">
+  <div class="lede">
+    <p>Two ideas you already know do all of the work here. Convolution finds the outline, and the DTFS turns that outline into circles. Every figure below follows whatever shape is loaded in the demo, so you can swap in your own picture and scroll through it again.</p>
+  </div>
+
+  <section class="scrolly" data-sec="edges">
+    <div class="fig">
+      <canvas id="cvEdges" aria-label="A 3 by 3 kernel sliding across the image and the filtered output"></canvas>
+      <div class="figbar">
+        <div class="seg" id="segEdges">
+          <button data-m="gx">G<sub>x</sub></button><button data-m="gy">G<sub>y</sub></button><button data-m="mag">|∇x|</button><button data-m="corner">corners</button>
+        </div>
+        <span>Hover over either grid to move the window.</span>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>Finding the outline</h2>
+        <p>A grayscale image is a 2D signal $x[m,n]$, one brightness value per pixel. Its outline is wherever that brightness changes abruptly, so before we can draw anything we need a way to measure change.</p>
+      </div>
+      <div class="stp">
+        <p>We measure it with a convolution, the same flip-and-slide you know from 1D, now running in two directions:</p>
+        $$y[m,n] = \sum_{i}\sum_{j} h[i,j]\,x[m-i,\,n-j].$$
+        <p>A small kernel $h$ slides across the image, and at every stop the output pixel is a weighted sum of the nine pixels under the window. Keep scrolling to slide it.</p>
+      </div>
+      <div class="stp">
+        <p>This kernel is the Sobel filter, a difference across columns with a little smoothing down them, so it behaves like a discrete $\partial/\partial n$. Over a flat patch the left and right columns cancel and the output is zero. Straddling a vertical edge they disagree, and the output spikes, positive or negative depending on which side is darker.</p>
+      </div>
+      <div class="stp">
+        <p>Turning the kernel on its side catches horizontal edges, and together the two outputs form the gradient $\nabla x \approx (G_x, G_y)$. Its magnitude $\sqrt{G_x^2 + G_y^2}$ lights up every edge no matter which way it runs, which is exactly the outline we are after.</p>
+      </div>
+      <div class="stp">
+        <p>Corners take one more idea. Collect the gradients in a small window into the matrix $M = \sum \nabla x\,\nabla x^{\top}$. On a flat patch both eigenvalues of $M$ are small. Along an edge every gradient points the same way, so one eigenvalue is large. At a corner the gradients point two ways and both are large, which is what the Harris score $\lambda_1\lambda_2 - \kappa(\lambda_1+\lambda_2)^2$ rewards.</p>
+      </div>
+      <div class="stp">
+        <p>The demo itself takes a shortcut: it thresholds the image and walks pixel by pixel around the boundary of the shape. That boundary, drawn here in orange, runs right along the ridge of the gradient. Hold on to the corners, because they come back at the very end.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="signal">
+    <div class="fig">
+      <canvas id="cvSignal" aria-label="A point moving around the outline while its real and imaginary parts are plotted"></canvas>
+      <div class="figbar"><span class="figcap" id="capSignal"></span></div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>The outline is a signal</h2>
+        <p>Walk along the outline and drop $N$ points at equal spacing. Reading each point as a complex number,</p>
+        $$x[n] = \Re\{x[n]\} + i\,\Im\{x[n]\},$$
+        <p>turns the curve into a complex-valued signal, with horizontal position in the real part and vertical position in the imaginary part.</p>
+      </div>
+      <div class="stp">
+        <p>As the point travels around the shape, its two parts trace out two ordinary real signals. Nothing is lost in this bookkeeping: the pair of plots is the curve.</p>
+      </div>
+      <div class="stp">
+        <p>One lap brings us back to where we started, so $x[n+N] = x[n]$. The signal is $N$-periodic, which means it has a DTFS. A curve that crosses itself is no different, since only the order of the points matters.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="unspin">
+    <div class="fig">
+      <canvas id="cvUnspin" aria-label="The path spun backwards at speed k, with its center of mass marked"></canvas>
+      <div class="figbar">
+        <span>k =</span>
+        <div class="seg" id="kChips"><button data-k="-2">−2</button><button data-k="-1">−1</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button></div>
+        <span class="figcap" id="capUnspin"></span>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>Where the coefficients come from</h2>
+        <p>The DTFS writes the path as a weighted sum of complex exponentials,</p>
+        $$x[n] = \sum_{k=-N/2}^{N/2-1} X[k]\,e^{i\omega_0 k n}, \qquad \omega_0 = \frac{2\pi}{N},$$
+        <p>and the analysis equation $X[k] = \frac{1}{N}\sum_n x[n]\,e^{-i\omega_0 k n}$ gives the weights. That equation has a picture.</p>
+      </div>
+      <div class="stp">
+        <p>Multiplying sample $n$ by $e^{-i\omega_0 k n}$ rotates it backwards by $k\omega_0 n$. Doing that to every sample spins the whole path backwards at speed $k$, and the shape smears out into a cloud.</p>
+      </div>
+      <div class="stp">
+        <p>The term at speed $k$ is now standing still, while every other term still turns a whole number of times and averages to zero by orthogonality. So the average of the cloud is exactly $X[k]$: the center of mass of the path after spinning it backwards. Try a few other values of $k$.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="circles">
+    <div class="fig knobs">
+      <div class="figmain">
+        <canvas id="cvCircles" aria-label="One circle per Fourier term, then the circles chained tip to tail"></canvas>
+        <div class="figbar">
+          <button class="btn" id="stackBtn">Stack</button>
+          <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="showShape" checked> Show original shape</label>
+        </div>
+      </div>
+      <div class="knobpanel">
+        <div class="kphead">
+          <select id="cset" aria-label="Which terms to show">
+            <option value="low">k = −4 … 4</option>
+            <option value="low2">k = −2 … 2</option>
+            <option value="large">9 largest terms</option>
+            <option value="blank">Only k = 1, others zero</option>
+          </select>
+          <button class="btn" id="creset">Reset</button>
+        </div>
+        <div class="knobcols"><span></span><span></span><span>|X[k]|</span><span>∠X[k]</span></div>
+        <div id="knobList"></div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>One circle per term</h2>
+        <p>Each term $X[k]\,e^{i\omega_0 k n}$ is the basis vector $\psi_k[n] = e^{i\omega_0 k n}$, which runs $k$ times around the unit circle per period, stretched by $|X[k]|$ and started at the angle $\angle X[k]$. On its own, a term can only ever draw a circle.</p>
+      </div>
+      <div class="stp">
+        <p>Here are the nine slowest terms of this shape, each spinning at its own speed. The knobs on the right set each coefficient. Turning one up only grows its own circle; the others never notice.</p>
+      </div>
+      <div class="stp">
+        <p>Now add them. Adding complex numbers means placing arrows tip to tail, so each circle rides on the end of the previous arm and the sum becomes a chain.</p>
+      </div>
+      <div class="stp">
+        <p>The end of the chain is $\sum_{k=-4}^{4} X[k]\,e^{i\omega_0 k t}$, and as $t$ runs it traces a curve. Nine circles already give the rough shape. Nudge any knob and the whole curve moves, because every point on it depends on every term.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="corners">
+    <div class="fig">
+      <canvas id="cvCorners" aria-label="The reconstruction with |k| at most K, a magnified corner, and the spectrum"></canvas>
+      <div class="figbar">
+        <div class="slider"><label for="k5">K</label><input type="range" id="k5" min="1" max="128" value="1"><output id="k5out">1</output></div>
+        <span class="figcap" id="capCorners"></span>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>Sharp corners need fast circles</h2>
+        <p>Keep only the terms with $|k| \le K$ and let $K$ grow. The slow circles lay down the overall shape first, and each faster one adds finer detail on top.</p>
+      </div>
+      <div class="stp">
+        <p>Now watch the magnified corner. A sharp turn is a sudden change of direction, and sudden change is high-frequency content: only a circle that spins fast can swing the tip around that quickly. With a handful of terms the corner comes out rounded, just as a square wave built from a few harmonics has soft edges.</p>
+      </div>
+      <div class="stp">
+        <p>The spectrum underneath tells the same story. Smooth stretches of the outline live in the low $|k|$ terms, and the long tail of small high $|k|$ terms is what the corners are made of. Since $\frac{1}{N}\sum_n |x[n]|^2 = \sum_k |X[k]|^2$, those bars measure how much of the shape each circle carries, and cutting the tail costs exactly the corners.</p>
+      </div>
+      <div class="stp">
+        <p>With all $N$ terms the tip passes through every sample exactly. Taking $k$ from $-N/2$ to $N/2-1$ keeps each circle as slow as it can be, so the motion between samples stays smooth. Try a star or a word in the <a href="#demo">demo</a> to see the corners fight back.</p>
+      </div>
+    </div>
+  </section>
+  <div class="outro"></div>
+</article>
+
+<script>
+'use strict';
+const TAU = Math.PI * 2;
+const $ = (s, r = document) => r.querySelector(s);
+const KATEX_MACROS = { '\\Re': '\\operatorname{Re}', '\\Im': '\\operatorname{Im}' };
+
+/* ================================================================
+   Colors (read from CSS tokens so canvases follow light/dark)
+   ================================================================ */
+const C = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['bg','panel','fg','muted','faint','line','accent','accent2','circle','arm','orig','chip'])
+    C[k] = cs.getPropertyValue('--' + k).trim();
+  C.dark = cs.getPropertyValue('--dark').trim() === '1';
+  S.hues = null;
+}
+
+/* ================================================================
+   State
+   ================================================================ */
+const S = {
+  img: null, label: '', mode: 'image',
+  score: null, pathPts: null, rawContour: null, thumbPath: null,
+  N: 256, re: null, im: null, bbox: null, rmax: 1,
+  terms: [], byMag: [], active: [], curve: null,
+  keepMode: 'freq', count: 41,
+  t: 0, playing: true, periodSec: 14,
+  showCircles: true, showOrig: true, showSamples: false, follow: false,
+  threshold: 128, otsu: 128, invert: false, closeR: 1, smooth: 2, traceAll: false, param: null,
+  drawMode: false, stroke: null,
+  cam: null, version: 0, hues: null,
+};
+
+/* ================================================================
+   Math formatting
+   ================================================================ */
+function tex(s, display = false) {
+  if (window.katex) return katex.renderToString(s, { displayMode: display, throwOnError: false, macros: KATEX_MACROS });
+  return '<code>' + s.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</code>';
+}
+function renderMath(el) {
+  if (window.renderMathInElement) renderMathInElement(el, {
+    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+    macros: KATEX_MACROS, throwOnError: false,
+  });
+}
+function fmt(v, d = 2) { const r = +v.toFixed(d); return (Object.is(r, -0) ? 0 : r).toFixed(d); }
+function cTex(re, im, d = 2) {
+  const a = fmt(re, d), b = fmt(im, d);
+  const neg = b.startsWith('-');
+  return `${a} ${neg ? '-' : '+'} ${neg ? b.slice(1) : b}\\,i`;
+}
+function polarTex(re, im) {
+  const r = Math.hypot(re, im), p = Math.atan2(im, re);
+  return `${fmt(r)}\\,e^{i(${fmt(p)})}`;
+}
+
+/* ================================================================
+   Image -> outline
+   ================================================================ */
+function srcSize(img) {
+  return [img.naturalWidth || img.width || 512, img.naturalHeight || img.height || 512];
+}
+
+function analyzeImage(resetThreshold) {
+  const img = S.img; if (!img) return;
+  const [w0, h0] = srcSize(img);
+  // about 150k analysis pixels, so wide images (like words) keep enough resolution
+  const sc = Math.min(1200 / Math.max(w0, h0), Math.sqrt(150000 / (w0 * h0)));
+  const W = Math.max(8, Math.round(w0 * sc)), H = Math.max(8, Math.round(h0 * sc));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, 0, 0, W, H);
+  let d;
+  try { d = g.getImageData(0, 0, W, H).data; }
+  catch (e) { setStatus('Could not read the pixels of that image.', true); return; }
+
+  const border = [];
+  for (let x = 0; x < W; x++) border.push(x, x + (H - 1) * W);
+  for (let y = 1; y < H - 1; y++) border.push(y * W, y * W + W - 1);
+  let trans = 0;
+  for (const i of border) if (d[i * 4 + 3] < 128) trans++;
+  const useAlpha = trans > border.length * 0.5;
+
+  // foreground score f in [0,255]
+  const f = new Float32Array(W * H);
+  if (useAlpha) {
+    for (let i = 0; i < W * H; i++) f[i] = d[i * 4 + 3];
+  } else {
+    const comp = (i, c) => { const a = d[i * 4 + 3] / 255; return d[i * 4 + c] * a + 255 * (1 - a); };
+    const med = arr => { arr.sort((p, q) => p - q); return arr[arr.length >> 1]; };
+    const rs = [], gs = [], bs = [];
+    for (const i of border) { rs.push(comp(i, 0)); gs.push(comp(i, 1)); bs.push(comp(i, 2)); }
+    const br = med(rs), bgc = med(gs), bb = med(bs);
+    for (let i = 0; i < W * H; i++) {
+      const dr = comp(i, 0) - br, dg = comp(i, 1) - bgc, db = comp(i, 2) - bb;
+      f[i] = Math.min(255, Math.sqrt(dr * dr + dg * dg + db * db) * (255 / 441.7));
+    }
+  }
+  // 3x3 box blur to suppress noise
+  const b = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let s = 0, c = 0;
+    for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= H) continue;
+      for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx < 0 || xx >= W) continue; s += f[yy * W + xx]; c++; } }
+    b[y * W + x] = s / c;
+  }
+  const hist = new Float64Array(256);
+  for (let i = 0; i < W * H; i++) hist[Math.min(255, b[i] | 0)]++;
+  S.otsu = Math.max(6, otsuThreshold(hist, W * H));
+  S.score = { f: b, W, H, useAlpha };
+  if (resetThreshold) { S.threshold = S.otsu; S.invert = false; syncOutlineControls(); }
+  buildMaskAndContour();
+}
+
+function otsuThreshold(hist, total) {
+  let sum = 0; for (let t = 0; t < 256; t++) sum += t * hist[t];
+  let sumB = 0, wB = 0, best = -1, bestT = 128;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t]; if (!wB) continue;
+    const wF = total - wB; if (!wF) break;
+    sumB += t * hist[t];
+    const mB = sumB / wB, mF = (sum - sumB) / wF;
+    const between = wB * wF * (mB - mF) * (mB - mF);
+    if (between > best) { best = between; bestT = t; }
+  }
+  return bestT;
+}
+
+function morph(src, W, H, r, dilate) {
+  const tmp = new Uint8Array(W * H), out = new Uint8Array(W * H);
+  const oob = dilate ? 0 : 1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let v = dilate ? 0 : 1;
+    for (let dx = -r; dx <= r; dx++) {
+      const xx = x + dx, s = (xx < 0 || xx >= W) ? oob : src[y * W + xx];
+      if (dilate ? s : !s) { v = dilate ? 1 : 0; break; }
+    }
+    tmp[y * W + x] = v;
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let v = dilate ? 0 : 1;
+    for (let dy = -r; dy <= r; dy++) {
+      const yy = y + dy, s = (yy < 0 || yy >= H) ? oob : tmp[yy * W + x];
+      if (dilate ? s : !s) { v = dilate ? 1 : 0; break; }
+    }
+    out[y * W + x] = v;
+  }
+  return out;
+}
+
+const DX = [-1, -1, 0, 1, 1, 1, 0, -1], DY = [0, -1, -1, -1, 0, 1, 1, 1]; // W,NW,N,NE,E,SE,S,SW (clockwise on screen)
+const DIRIDX = new Int8Array(9);
+for (let d = 0; d < 8; d++) DIRIDX[(DX[d] + 1) * 3 + (DY[d] + 1)] = d;
+
+// Moore-neighbor boundary tracing. isIn(idx) tests membership; start is the raster-first pixel of the region.
+// The region must not touch the outermost ring of the W x H grid.
+function traceBoundary(isIn, W, H, start) {
+  const sx = start % W, sy = (start / W) | 0;
+  const out = [[sx, sy]];
+  let px = sx, py = sy, bdir = 0, second = null;
+  const maxIter = 4 * W * H;
+  for (let it = 0; it < maxIter; it++) {
+    let found = -1;
+    for (let j = 1; j <= 8; j++) {
+      const dd = (bdir + j) & 7;
+      if (isIn((py + DY[dd]) * W + (px + DX[dd]))) { found = dd; break; }
+    }
+    if (found < 0) break;
+    const prev = (found + 7) & 7;
+    const bx = px + DX[prev], by = py + DY[prev];
+    const nx = px + DX[found], ny = py + DY[found];
+    if (second && px === sx && py === sy && nx === second[0] && ny === second[1]) break;
+    if (!second) second = [nx, ny];
+    bdir = DIRIDX[(bx - nx + 1) * 3 + (by - ny + 1)];
+    px = nx; py = ny;
+    out.push([px, py]);
+  }
+  const last = out[out.length - 1];
+  if (out.length > 1 && last[0] === sx && last[1] === sy) out.pop();
+  return out;
+}
+
+// Label connected regions where p[i] === want. conn = 8 or 4. Returns {lab, comps:[{id,size,seed}]}.
+function labelRegions(p, W, H, want, conn) {
+  const lab = new Int32Array(W * H), stack = new Int32Array(W * H), comps = [];
+  const nd = conn === 8 ? 8 : 4, dirs = conn === 8 ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 2, 4, 6];
+  let cur = 0;
+  for (let i = 0; i < p.length; i++) {
+    if (p[i] !== want || lab[i]) continue;
+    cur++; let sp = 0, size = 0; stack[sp++] = i; lab[i] = cur;
+    while (sp) {
+      const q = stack[--sp]; size++;
+      const qx = q % W, qy = (q / W) | 0;
+      for (let t = 0; t < nd; t++) {
+        const d = dirs[t], nx = qx + DX[d], ny = qy + DY[d];
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const ni = ny * W + nx;
+        if (p[ni] === want && !lab[ni]) { lab[ni] = cur; stack[sp++] = ni; }
+      }
+    }
+    comps.push({ id: cur, size, seed: i });
+  }
+  return { lab, comps };
+}
+
+function buildMaskAndContour() {
+  const { f, W, H } = S.score;
+  let m = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) { let v = f[i] > S.threshold; if (S.invert) v = !v; m[i] = v ? 1 : 0; }
+  if (S.closeR > 0) { m = morph(m, W, H, S.closeR, true); m = morph(m, W, H, S.closeR, false); }
+  // pad by one pixel of background so every region is surrounded
+  const W2 = W + 2, H2 = H + 2;
+  const p = new Uint8Array(W2 * H2);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) p[(y + 1) * W2 + x + 1] = m[y * W + x];
+  const fg = labelRegions(p, W2, H2, 1, 8);
+  const biggest = fg.comps.reduce((a, c) => (!a || c.size > a.size ? c : a), null);
+  const fail = msg => { S.rawContour = null; S.pathPts = null; drawThumb(); setStatus(msg, true); };
+  if (!biggest || biggest.size < 12) return fail('No shape found. Try moving the threshold or toggling "Invert".');
+
+  let contours = [], pieces = 0, holes = 0;
+  if (!S.traceAll) {
+    contours.push(traceBoundary(i => fg.lab[i] === biggest.id, W2, H2, biggest.seed));
+    pieces = 1;
+  } else {
+    const minSize = Math.max(12, 0.0006 * W * H);
+    for (const c of fg.comps) if (c.size >= minSize) { contours.push(traceBoundary(i => fg.lab[i] === c.id, W2, H2, c.seed)); pieces++; }
+    // holes: background regions (4-connected) that do not touch the padded border
+    const bg = labelRegions(p, W2, H2, 0, 4);
+    for (const c of bg.comps) {
+      if (c.seed === 0 || c.size < minSize) continue;   // seed 0 is the outside region
+      contours.push(traceBoundary(i => bg.lab[i] === c.id, W2, H2, c.seed)); holes++;
+    }
+  }
+  contours = contours.filter(c => c.length >= 8).map(c => c.map(([x, y]) => [x - 1, y - 1]));
+  if (!contours.length) return fail('The outline is too small. Try another threshold.');
+  S.rawContour = contours;
+  const smoothed = contours.map(c => smoothClosed(c, S.smooth));
+  S.pathPts = smoothed.length === 1 ? smoothed[0] : joinContours(smoothed);
+  S.param = null;
+  const full = Math.abs(biggest.size - W * H) < 0.02 * W * H;
+  setStatus(full
+    ? 'The shape fills the whole image. Try "Invert" or a different threshold.'
+    : S.traceAll
+      ? `Traced ${pieces} piece${pieces === 1 ? '' : 's'} and ${holes} hole${holes === 1 ? '' : 's'}, joined into one path.`
+      : `Traced the largest of ${fg.comps.length} piece${fg.comps.length === 1 ? '' : 's'}.` + (fg.comps.length > 1 ? ' Switch to "every piece" to include the rest.' : ''), full);
+  S.thumbPath = { pts: S.pathPts, W, H };
+  S.lastImgPath = S.thumbPath;
+  if (S.lastImg !== S.img) { S.lastImg = S.img; S.lastImgKey = (S.lastImgKey || 0) + 1; }
+  resampleAndCompute();
+}
+
+// Join several closed contours into one closed path. Contours are linked by a minimum spanning
+// tree of shortest bridges; a depth-first walk crosses each bridge out and back, so no long
+// return stroke is needed.
+function joinContours(cs) {
+  const K = cs.length;
+  const bb = cs.map(c => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const [x, y] of c) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { x0, x1, y0, y1 };
+  });
+  const sub = cs.map(c => { const st = Math.max(1, Math.ceil(c.length / 120)), idx = []; for (let i = 0; i < c.length; i += st) idx.push(i); return idx; });
+  const boxDist = (a, b) => Math.hypot(Math.max(0, bb[a].x0 - bb[b].x1, bb[b].x0 - bb[a].x1), Math.max(0, bb[a].y0 - bb[b].y1, bb[b].y0 - bb[a].y1));
+  const closest = (a, b) => {
+    let best = Infinity, ia = 0, ib = 0;
+    for (const i of sub[a]) { const P = cs[a][i]; for (const j of sub[b]) { const Q = cs[b][j], d = (P[0] - Q[0]) ** 2 + (P[1] - Q[1]) ** 2; if (d < best) { best = d; ia = i; ib = j; } } }
+    return { d: Math.sqrt(best), ia, ib };
+  };
+  let root = 0; for (let i = 1; i < K; i++) if (bb[i].x0 < bb[root].x0) root = i;
+  const inT = new Uint8Array(K), bestD = new Float64Array(K).fill(Infinity), bestE = new Array(K);
+  const adj = Array.from({ length: K }, () => []);
+  const relax = u => { for (let v = 0; v < K; v++) { if (inT[v] || boxDist(u, v) >= bestD[v]) continue; const r = closest(u, v); if (r.d < bestD[v]) { bestD[v] = r.d; bestE[v] = { u, iu: r.ia, iv: r.ib }; } } };
+  inT[root] = 1; relax(root);
+  for (let added = 1; added < K; added++) {
+    let v = -1; for (let w = 0; w < K; w++) if (!inT[w] && (v < 0 || bestD[w] < bestD[v])) v = w;
+    const e = bestE[v]; inT[v] = 1;
+    adj[e.u].push({ to: v, p: e.iu, q: e.iv }); adj[v].push({ to: e.u, p: e.iv, q: e.iu });
+    relax(v);
+  }
+  const out = [];
+  const visit = (ci, entry, parent) => {
+    const c = cs[ci], M = c.length;
+    const kids = adj[ci].filter(e => e.to !== parent).map(e => ({ ...e, off: ((e.p - entry) % M + M) % M })).sort((a, b) => a.off - b.off);
+    let pos = 0;
+    for (const kd of kids) {
+      for (let o = pos; o <= kd.off; o++) out.push(c[(entry + o) % M]);
+      visit(kd.to, kd.q, ci);          // child loop starts and ends at its bridge point
+      pos = kd.off;                    // walk back over the bridge to c[p]
+    }
+    for (let o = pos; o <= M; o++) out.push(c[(entry + o) % M]);
+  };
+  let entry = 0; for (let i = 1; i < cs[root].length; i++) if (cs[root][i][0] < cs[root][entry][0]) entry = i;
+  visit(root, entry, -1);
+  out.pop();                           // last point repeats the first
+  return out;
+}
+
+function smoothClosed(pts, w) {
+  if (w <= 0) return pts.map(p => p.slice());
+  const M = pts.length, out = [];
+  for (let i = 0; i < M; i++) {
+    let sx = 0, sy = 0;
+    for (let j = -w; j <= w; j++) { const q = pts[((i + j) % M + M) % M]; sx += q[0]; sy += q[1]; }
+    out.push([sx / (2 * w + 1), sy / (2 * w + 1)]);
+  }
+  return out;
+}
+
+function resampleClosed(pts, N) {
+  const M = pts.length, cum = new Float64Array(M + 1);
+  for (let i = 1; i <= M; i++) {
+    const a = pts[i - 1], b = pts[i % M];
+    cum[i] = cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]);
+  }
+  const L = cum[M], out = [];
+  let j = 0;
+  for (let n = 0; n < N; n++) {
+    const s = n * L / N;
+    while (j < M - 1 && cum[j + 1] < s) j++;
+    const seg = cum[j + 1] - cum[j], f = seg > 0 ? (s - cum[j]) / seg : 0;
+    const a = pts[j], b = pts[(j + 1) % M];
+    out.push([a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])]);
+  }
+  return out;
+}
+
+/* ================================================================
+   Samples -> DTFS
+   ================================================================ */
+function resampleAndCompute() {
+  if (!S.pathPts) return;
+  const N = S.N, pts = S.param ? Array.from({ length: N }, (_, n) => S.param(n / N)) : resampleClosed(S.pathPts, N);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const sc = 200 / Math.max(1e-9, x1 - x0, y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  S.re = new Float64Array(N); S.im = new Float64Array(N);
+  let rmax = 0;
+  for (let n = 0; n < N; n++) {
+    S.re[n] = (pts[n][0] - cx) * sc;
+    S.im[n] = -(pts[n][1] - cy) * sc;   // screen y points down; math y points up
+    rmax = Math.max(rmax, Math.hypot(S.re[n], S.im[n]));
+  }
+  S.rmax = rmax;
+  S.bbox = { x0: (x0 - cx) * sc, x1: (x1 - cx) * sc, y0: -(y1 - cy) * sc, y1: -(y0 - cy) * sc };
+  computeDTFS();
+  S.version++;
+  S.hues = null;
+  updateActive();
+  onDataChanged();
+}
+
+function computeDTFS() {
+  const N = S.N, re = S.re, im = S.im;
+  const cs = new Float64Array(N), sn = new Float64Array(N);
+  for (let j = 0; j < N; j++) { cs[j] = Math.cos(TAU * j / N); sn[j] = Math.sin(TAU * j / N); }
+  const terms = [];
+  for (let k = -N / 2; k < N / 2; k++) {
+    const kk = ((k % N) + N) % N;
+    let ar = 0, ai = 0, idx = 0;
+    for (let n = 0; n < N; n++) {
+      // x[n] * e^{-i w0 k n} = (re + i im)(cos - i sin)
+      const c = cs[idx], s = sn[idx];
+      ar += re[n] * c + im[n] * s;
+      ai += im[n] * c - re[n] * s;
+      idx += kk; if (idx >= N) idx -= N;
+    }
+    ar /= N; ai /= N;
+    terms.push({ k, re: ar, im: ai, mag: Math.hypot(ar, ai), ph: Math.atan2(ai, ar) });
+  }
+  S.terms = terms; // index = k + N/2
+  S.byMag = drawOrder(terms.slice());
+  let e = 0; for (const T of terms) if (T.k !== 0) e += T.mag * T.mag;
+  S.energy = e;
+}
+
+const term = k => S.terms[k + S.N / 2];
+function drawOrder(arr) {
+  return arr.sort((a, b) => (a.k === 0 ? -1 : b.k === 0 ? 1 : b.mag - a.mag));
+}
+
+function updateActive() {
+  if (!S.terms.length) return;
+  const M = Math.max(1, Math.min(S.N, S.count));
+  const sel = S.keepMode === 'freq'
+    ? S.terms.slice().sort((a, b) => (Math.abs(a.k) - Math.abs(b.k)) || (b.k - a.k)).slice(0, M)
+    : S.terms.slice().sort((a, b) => b.mag - a.mag).slice(0, M);
+  S.active = drawOrder(sel);
+  S.curve = buildCurve(S.active, S.N);
+  let e = 0, kmin = 0, kmax = 0;
+  for (const T of S.active) { if (T.k !== 0) e += T.mag * T.mag; kmin = Math.min(kmin, T.k); kmax = Math.max(kmax, T.k); }
+  $('#countOut').textContent = M;
+  $('#energy').innerHTML = `Using ${M} of ${S.N} circles` +
+    (S.keepMode === 'freq' ? ` (k = ${kmin}…${kmax})` : '') +
+    `<br>Shape energy captured: ${S.energy > 0 ? (100 * e / S.energy).toFixed(2) : '100.00'}%`;
+}
+
+// Precompute the traced curve x(t) at R points for a set of terms.
+function buildCurve(terms, N) {
+  const f = Math.max(8, Math.ceil(2048 / N)), R = N * f;
+  const cs = new Float64Array(R), sn = new Float64Array(R);
+  for (let j = 0; j < R; j++) { cs[j] = Math.cos(TAU * j / R); sn[j] = Math.sin(TAU * j / R); }
+  const re = new Float64Array(R + 1), im = new Float64Array(R + 1);
+  for (const T of terms) {
+    const kk = ((T.k % R) + R) % R;
+    let idx = 0;
+    for (let j = 0; j < R; j++) {
+      const c = cs[idx], s = sn[idx];
+      re[j] += T.re * c - T.im * s;
+      im[j] += T.re * s + T.im * c;
+      idx += kk; if (idx >= R) idx -= R;
+    }
+  }
+  re[R] = re[0]; im[R] = im[0];
+  return { re, im, R };
+}
+
+function tipAt(terms, t, N) {
+  const ph = TAU * t / N; let x = 0, y = 0;
+  for (const T of terms) { const a = T.k * ph, c = Math.cos(a), s = Math.sin(a); x += T.re * c - T.im * s; y += T.re * s + T.im * c; }
+  return [x, y];
+}
+
+/* ================================================================
+   Sources: files, samples, drawing
+   ================================================================ */
+function setStatus(msg, err) { const el = $('#status'); el.textContent = msg; el.classList.toggle('err', !!err); }
+
+function loadFile(file) {
+  if (!file || !file.type.startsWith('image/')) { setStatus('That file is not an image.', true); return; }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => { useImage(img, file.name || 'pasted image'); };
+  img.onerror = () => setStatus('Could not read that image.', true);
+  img.src = url;
+}
+
+function markSource(sel) {
+  document.querySelectorAll('#samples button, #curves button').forEach(b => b.classList.toggle('on', b === sel));
+}
+function syncTraceRadios() { document.querySelector(`input[name=trace][value=${S.traceAll ? 'all' : 'largest'}]`).checked = true; }
+
+function useImage(img, label, traceAll = false) {
+  S.img = img; S.label = label; S.mode = 'image'; S.param = null;
+  S.traceAll = traceAll; syncTraceRadios();
+  markSource(document.querySelector(`#samples button[data-sample="${label}"]`));
+  $('#outlineGroup').style.opacity = 1;
+  analyzeImage(true);
+  S.t = 0;
+}
+
+function makeSample(name) {
+  const c = document.createElement('canvas'); c.width = c.height = 400;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 400);
+  g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (name === 'heart') {
+    g.beginPath();
+    for (let i = 0; i <= 400; i++) {
+      const t = TAU * i / 400, x = 16 * Math.sin(t) ** 3, y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      g.lineTo(200 + x * 11, 195 - y * 11);
+    }
+    g.fill();
+  } else if (name === 'star') {
+    g.beginPath();
+    for (let i = 0; i < 10; i++) { const r = i % 2 ? 72 : 180, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(200 + r * Math.cos(a), 210 + r * Math.sin(a)); }
+    g.fill();
+  } else if (name === 'pi') {
+    g.font = 'bold 330px Georgia, "Times New Roman", serif';
+    g.fillText('π', 200, 205);
+  } else if (name === 'note') {
+    g.font = '320px "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", serif';
+    g.fillText('♪', 200, 210);
+  } else if (name === 'elephant') {
+    g.font = '300px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    g.fillText('🐘', 200, 215);
+  }
+  return c;
+}
+
+// Use a ready-made path (screen coordinates, y down). param(u), u in [0,1), if given, is used to sample
+// the curve evenly in its own parameter instead of by arc length.
+function usePath(pts, label, param = null, srcBtn = null) {
+  S.mode = 'path'; S.label = label; S.img = null; S.rawContour = null; S.param = param;
+  markSource(srcBtn);
+  $('#outlineGroup').style.opacity = .45;
+  S.pathPts = pts;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const sc = 300 / Math.max(1e-9, x1 - x0, y1 - y0);
+  S.thumbPath = { pts: pts.map(([x, y]) => [(x - x0) * sc + 10, (y - y0) * sc + 10]), W: (x1 - x0) * sc + 20, H: (y1 - y0) * sc + 20 };
+  S.t = 0;
+  resampleAndCompute();
+  drawThumb();
+}
+
+function finishStroke() {
+  const pts = S.stroke; S.stroke = null; setDrawMode(false);
+  if (!pts || pts.length < 10) { setStatus('That stroke was too short. Try again.', true); return; }
+  let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  if (L < 60) { setStatus('That stroke was too short. Try again.', true); return; }
+  setStatus('Using your drawing. A straight segment closes the gap between its end and its start.');
+  usePath(pts, 'drawing', null, $('#drawBtn'));
+}
+
+// Classic self-crossing curves, written as z(u) = x + i y for u in [0, 1). Each is a sum of a few
+// complex exponentials, so its DTFS has only a few nonzero coefficients.
+const CURVES = {
+  eight:   { label: 'figure eight', f: th => [Math.cos(th), Math.sin(th) * Math.cos(th)] },
+  trefoil: { label: 'trefoil', f: th => [Math.sin(th) + 2 * Math.sin(2 * th), Math.cos(th) - 2 * Math.cos(2 * th)] },
+  spiro:   { label: 'spirograph', f: th => [2 * Math.cos(3 * th) + 5 * Math.cos(2 * th), 2 * Math.sin(3 * th) - 5 * Math.sin(2 * th)] },
+};
+function useCurve(name, btn) {
+  const C0 = CURVES[name];
+  const param = u => { const [x, y] = C0.f(TAU * u); return [x, -y]; };   // to screen coordinates (y down)
+  const pts = Array.from({ length: 1200 }, (_, i) => param(i / 1200));
+  usePath(pts, C0.label, param, btn);
+  const big = Math.max(...S.terms.map(T => T.mag));
+  const used = S.terms.filter(T => T.k !== 0 && T.mag > 1e-9 * big);
+  setStatus(`Sampled evenly in its own parameter, so only ${used.length} coefficients are nonzero (k = ${used.map(T => T.k).sort((a, b) => a - b).join(', ')}). The DTFS needs just ${used.length} circles.`);
+}
+
+async function spell() {
+  const text = $('#spellText').value.trim();
+  if (!text) { setStatus('Type a word first, then press Spell.', true); $('#spellText').focus(); return; }
+  const style = $('#spellFont').value, size = 200;
+  const fam = style === 'script' ? '"Pacifico", "Brush Script MT", cursive'
+    : style === 'serif' ? 'Georgia, "Times New Roman", serif' : 'system-ui, -apple-system, "Segoe UI", sans-serif';
+  const font = `${style === 'script' ? 400 : 700} ${size}px ${fam}`;
+  if (document.fonts && style === 'script') { try { await document.fonts.load(`${size}px Pacifico`, text); } catch (e) { /* falls back to a system script face */ } }
+  const g0 = document.createElement('canvas').getContext('2d'); g0.font = font;
+  const met = g0.measureText(text);
+  const asc = met.actualBoundingBoxAscent || size * 0.8, desc = met.actualBoundingBoxDescent || size * 0.25;
+  const left = met.actualBoundingBoxLeft || 0, right = met.actualBoundingBoxRight || met.width, pad = 30;
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(left + right + 2 * pad); c.height = Math.ceil(asc + desc + 2 * pad);
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#111'; g.font = font; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.fillText(text, pad + left, pad + asc);
+  // words have long outlines: use more samples and circles
+  S.N = 1024; $('#Nsel').value = '1024';
+  S.keepMode = 'freq'; document.querySelector('input[name=keep][value=freq]').checked = true;
+  S.count = 401; $('#count').max = 1024; $('#count').value = 401;
+  setDrawMode(false);
+  useImage(c, `“${text}”`, true);
+}
+
+function setDrawMode(on) {
+  S.drawMode = on;
+  $('#drawHint').hidden = !on;
+  $('#stage').style.cursor = on ? 'crosshair' : '';
+  $('#stage').style.touchAction = on ? 'none' : '';
+  $('#drawBtn').classList.toggle('on', on || S.label === 'drawing');
+}
+
+/* ================================================================
+   Canvas helpers
+   ================================================================ */
+function fitCanvas(cv) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const r = cv.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+  const W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function makeView(x0, x1, y0, y1, w, h, pad = 24, ox = 0, oy = 0) {
+  const s = Math.min((w - 2 * pad) / Math.max(1e-9, x1 - x0), (h - 2 * pad) / Math.max(1e-9, y1 - y0));
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  return { s, X: x => ox + w / 2 + (x - cx) * s, Y: y => oy + h / 2 - (y - cy) * s };
+}
+function sampleView(w, h, withOrigin, pad = 30, ox = 0, oy = 0) {
+  let { x0, x1, y0, y1 } = S.bbox;
+  if (withOrigin) { x0 = Math.min(x0, 0); x1 = Math.max(x1, 0); y0 = Math.min(y0, 0); y1 = Math.max(y1, 0); }
+  const m = 0.08 * Math.max(x1 - x0, y1 - y0);
+  return makeView(x0 - m, x1 + m, y0 - m, y1 + m, w, h, pad, ox, oy);
+}
+function hues() {
+  if (!S.hues || S.hues.length !== S.N) {
+    S.hues = Array.from({ length: S.N }, (_, n) => `hsl(${Math.round(360 * n / S.N)} ${C.dark ? '75%' : '65%'} ${C.dark ? '62%' : '46%'})`);
+  }
+  return S.hues;
+}
+function axes(ctx, v, w, h, ox = 0, oy = 0) {
+  ctx.save();
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(ox, v.Y(0)); ctx.lineTo(ox + w, v.Y(0)); ctx.moveTo(v.X(0), oy); ctx.lineTo(v.X(0), oy + h); ctx.stroke();
+  ctx.fillStyle = C.muted; ctx.font = '11px system-ui, sans-serif';
+  ctx.textAlign = 'right'; ctx.fillText('Re', ox + w - 6, v.Y(0) - 5);
+  ctx.textAlign = 'left'; ctx.fillText('Im', v.X(0) + 5, oy + 13);
+  ctx.restore();
+}
+function arrow(ctx, x0, y0, x1, y1, color, lw = 2, head = 9) {
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  const L = Math.hypot(x1 - x0, y1 - y0);
+  const hd = Math.min(head, L * 0.45);
+  const ux = (x1 - x0) / (L || 1), uy = (y1 - y0) / (L || 1);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * hd * 0.8, y1 - uy * hd * 0.8); ctx.stroke();
+  if (L > 2) {
+    ctx.beginPath(); ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * hd - uy * hd * 0.45, y1 - uy * hd + ux * hd * 0.45);
+    ctx.lineTo(x1 - ux * hd + uy * hd * 0.45, y1 - uy * hd - ux * hd * 0.45);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function dot(ctx, x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function ring(ctx, x, y, r, color, lw = 2) { ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); }
+const SANS = '"IBM Plex Sans", system-ui, -apple-system, sans-serif';
+let labelFamily = SANS;
+function label(ctx, text, x, y, color, align = 'left', size = 12, weight = '') {
+  ctx.font = `${weight} ${size}px ${labelFamily}`;
+  ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(text, x, y);
+}
+function outlinePath(ctx, v) {
+  ctx.beginPath();
+  for (let n = 0; n < S.N; n++) { const X = v.X(S.re[n]), Y = v.Y(S.im[n]); n ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+  ctx.closePath();
+}
+function drawCurve(ctx, v, curve, color, alpha, lw) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (let j = 0; j <= curve.R; j++) { const X = v.X(curve.re[j]), Y = v.Y(curve.im[j]); j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+  ctx.stroke(); ctx.restore();
+}
+function drawTail(ctx, v, curve, t, N, tip, color, frac = 0.92, lw = 2.4) {
+  const R = curve.R, jt = t / N * R, L = Math.floor(frac * R), chunks = 48, per = Math.ceil(L / chunks);
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const P = j => { const i = ((j % R) + R) % R; return [v.X(curve.re[i]), v.Y(curve.im[i])]; };
+  for (let c = 0; c < chunks; c++) {
+    const j0 = Math.floor(jt - L + c * per), j1 = Math.min(j0 + per, Math.floor(jt));
+    if (j1 <= j0 && c < chunks - 1) continue;
+    ctx.globalAlpha = Math.pow((c + 1) / chunks, 1.6);
+    ctx.beginPath();
+    let p = P(j0); ctx.moveTo(p[0], p[1]);
+    for (let j = j0 + 1; j <= j1; j++) { p = P(j); ctx.lineTo(p[0], p[1]); }
+    if (c === chunks - 1) ctx.lineTo(v.X(tip[0]), v.Y(tip[1]));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawChain(ctx, v, terms, t, N, circles = true) {
+  const ph = TAU * t / N; let x = 0, y = 0;
+  const circ = new Path2D(), arms = new Path2D();
+  for (const T of terms) {
+    const a = T.k * ph, c = Math.cos(a), s = Math.sin(a);
+    const X0 = v.X(x), Y0 = v.Y(y);
+    if (circles && T.k !== 0) { const r = T.mag * v.s; if (r > 0.6) { circ.moveTo(X0 + r, Y0); circ.arc(X0, Y0, r, 0, TAU); } }
+    x += T.re * c - T.im * s; y += T.re * s + T.im * c;
+    arms.moveTo(X0, Y0); arms.lineTo(v.X(x), v.Y(y));
+  }
+  ctx.save();
+  ctx.lineWidth = 1; ctx.strokeStyle = C.circle; ctx.stroke(circ);
+  ctx.lineWidth = 1.3; ctx.strokeStyle = C.arm; ctx.lineCap = 'round'; ctx.stroke(arms);
+  ctx.restore();
+  return [x, y];
+}
+
+/* ================================================================
+   Demo stage
+   ================================================================ */
+const stageCv = () => $('#stage');
+function drawStage(dt) {
+  labelFamily = SANS;
+  const { ctx, w, h } = fitCanvas(stageCv());
+  if (S.drawMode) {
+    label(ctx, 'Draw here', w / 2, h / 2, C.faint, 'center', 28, '600');
+    if (S.stroke && S.stroke.length > 1) {
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath(); S.stroke.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+      const a = S.stroke[0], b = S.stroke[S.stroke.length - 1];
+      ctx.setLineDash([4, 5]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(a[0], a[1]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    $('#hud').textContent = '';
+    return;
+  }
+  if (!S.re || !S.curve) { label(ctx, 'Drop an image to begin', w / 2, h / 2, C.muted, 'center', 18); return; }
+  const N = S.N;
+  if (S.playing) S.t = (S.t + dt * N / S.periodSec) % N;
+  const tip = tipAt(S.active, S.t, N);
+
+  const bb = S.bbox, pad = 36;
+  const s0 = Math.min((w - 2 * pad) / (bb.x1 - bb.x0), (h - 2 * pad) / (bb.y1 - bb.y0)) * 0.82;
+  const target = S.follow ? { x: tip[0], y: tip[1], z: 5 } : { x: (bb.x0 + bb.x1) / 2, y: (bb.y0 + bb.y1) / 2, z: 1 };
+  if (!S.cam) S.cam = { ...target };
+  const a = 1 - Math.exp(-dt * (S.follow ? 8 : 5));
+  S.cam.x += (target.x - S.cam.x) * a; S.cam.y += (target.y - S.cam.y) * a; S.cam.z += (target.z - S.cam.z) * a;
+  const s = s0 * S.cam.z, cam = S.cam;
+  const v = { s, X: x => w / 2 + (x - cam.x) * s, Y: y => h / 2 - (y - cam.y) * s };
+
+  if (S.showOrig) { ctx.strokeStyle = C.orig; ctx.lineWidth = 6; ctx.lineJoin = 'round'; outlinePath(ctx, v); ctx.stroke(); }
+  if (S.showSamples) { const hs = hues(); for (let n = 0; n < N; n++) dot(ctx, v.X(S.re[n]), v.Y(S.im[n]), N > 256 ? 1.6 : 2.4, hs[n]); }
+  drawCurve(ctx, v, S.curve, C.accent, 0.18, 1.5);
+  drawTail(ctx, v, S.curve, S.t, N, tip, C.accent);
+  if (S.showCircles) {
+    // faint arrow from the origin to X[0]
+    drawChain(ctx, v, S.active, S.t, N, true);
+  }
+  dot(ctx, v.X(tip[0]), v.Y(tip[1]), 4, C.accent2);
+  $('#hud').textContent = `t = ${S.t.toFixed(1)} of ${N} samples · ${S.active.length} circles${S.label ? ' · ' + S.label : ''}`;
+}
+
+function drawThumb() {
+  const { ctx, w, h } = fitCanvas($('#thumb'));
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h);
+  const tp = S.thumbPath;
+  const W = S.mode === 'image' && S.score ? S.score.W : tp ? tp.W : 1;
+  const H = S.mode === 'image' && S.score ? S.score.H : tp ? tp.H : 1;
+  const sc = Math.min((w - 12) / W, (h - 12) / H), ox = (w - W * sc) / 2, oy = (h - H * sc) / 2;
+  if (S.mode === 'image' && S.img) {
+    ctx.globalAlpha = 0.55; ctx.drawImage(S.img, ox, oy, W * sc, H * sc); ctx.globalAlpha = 1;
+  }
+  if (tp && (S.mode === 'path' || S.rawContour)) {
+    ctx.strokeStyle = C.accent2; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    tp.pts.forEach(([x, y], i) => { const X = ox + (x + 0.5) * sc, Y = oy + (y + 0.5) * sc; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+    ctx.closePath(); ctx.stroke();
+  }
+}
+
+
+/* ================================================================
+   Scroll-driven article figures
+   ================================================================ */
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const ease = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const SECS = [];
+const FIG = {};
+
+function setupScrolly() {
+  document.querySelectorAll('.scrolly').forEach(el => {
+    SECS.push({ el, name: el.dataset.sec, cv: el.querySelector('canvas'), steps: [...el.querySelectorAll('.stp')], idx: -1, sp: 0, visible: false });
+  });
+}
+
+// Which passage is active (the last one whose top has crossed 55% of the viewport) and how far
+// through it we are (0 at its top, 1 at the next passage's top).
+function updateScroll() {
+  const vh = window.innerHeight, line = vh * 0.55;
+  for (const sec of SECS) {
+    const r = sec.el.getBoundingClientRect();
+    sec.visible = r.bottom > 0 && r.top < vh;
+    if (!sec.visible && sec.idx >= 0) continue;
+    const tops = sec.steps.map(s => s.getBoundingClientRect().top);
+    let idx = 0;
+    for (let i = 0; i < tops.length; i++) if (tops[i] < line) idx = i;
+    const end = idx < tops.length - 1 ? tops[idx + 1] : Math.max(tops[idx] + 1, r.bottom - vh * 0.6);
+    sec.sp = clamp01((line - tops[idx]) / Math.max(1, end - tops[idx]));
+    if (idx !== sec.idx) {
+      sec.idx = idx;
+      sec.steps.forEach((s, i) => s.classList.toggle('on', i === idx));
+      FIG[sec.name].onStep && FIG[sec.name].onStep(idx);
+    }
+  }
+}
+
+/* ---------------- 1. edges and corners ---------------- */
+// Weights as they land on the pixels under the window (h flipped), so Gx = right - left, Gy = below - above.
+const SOBEL = { gx: [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], gy: [[-1, -2, -1], [0, 0, 0], [1, 2, 1]] };
+const E = { key: -1, manual: null, hover: null, hoverT: -1e9, cyc: 0, layout: null, shownMode: null };
+
+function computeEdgeMaps(L, W, H) {
+  const at = (x, y) => L[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))];
+  const Gx = new Float32Array(W * H), Gy = new Float32Array(W * H), mag = new Float32Array(W * H);
+  let maxG = 1e-9;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let a = 0, b = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const v = at(x + dx, y + dy);
+      a += SOBEL.gx[dy + 1][dx + 1] * v; b += SOBEL.gy[dy + 1][dx + 1] * v;
+    }
+    const i = y * W + x; Gx[i] = a; Gy[i] = b; mag[i] = Math.hypot(a, b); maxG = Math.max(maxG, mag[i]);
+  }
+  // structure tensor summed over a 5x5 window, and the Harris response
+  const Sxx = new Float32Array(W * H), Syy = new Float32Array(W * H), Sxy = new Float32Array(W * H), R = new Float32Array(W * H);
+  let maxR = 1e-12, minR = -1e-12;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let sxx = 0, syy = 0, sxy = 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+      const j = yy * W + xx; sxx += Gx[j] * Gx[j]; syy += Gy[j] * Gy[j]; sxy += Gx[j] * Gy[j];
+    }
+    const i = y * W + x;
+    Sxx[i] = sxx; Syy[i] = syy; Sxy[i] = sxy;
+    R[i] = sxx * syy - sxy * sxy - 0.05 * (sxx + syy) * (sxx + syy);
+    maxR = Math.max(maxR, R[i]); minR = Math.min(minR, R[i]);
+  }
+  // three example spots for the tour: a corner, a clean edge, a flat patch near the shape
+  let corner = -1, edge = -1, flat = -1;
+  const inside = i => { const x = i % W, y = (i / W) | 0; return x >= 2 && y >= 2 && x < W - 2 && y < H - 2; };
+  for (let i = 0; i < W * H; i++) if (inside(i) && (corner < 0 || R[i] > R[corner])) corner = i;
+  const cx = corner % W, cy = (corner / W) | 0, d2 = i => ((i % W) - cx) ** 2 + (((i / W) | 0) - cy) ** 2;
+  for (let i = 0; i < W * H; i++) if (inside(i) && R[i] <= 0 && d2(i) > 16 && (edge < 0 || mag[i] > mag[edge])) edge = i;
+  for (let i = 0; i < W * H; i++) {
+    if (!inside(i) || d2(i) < 9) continue;
+    const en = Sxx[i] + Syy[i];
+    if (en < 1e-6 * maxG * maxG && (flat < 0 || d2(i) < d2(flat))) flat = i;
+  }
+  if (flat < 0) for (let i = 0; i < W * H; i++) if (inside(i) && (flat < 0 || Sxx[i] + Syy[i] < Sxx[flat] + Syy[flat])) flat = i;
+  if (edge < 0) edge = corner;
+  const P = (i, name) => ({ x: i % W, y: (i / W) | 0, name });
+  return { W, H, L, Gx, Gy, mag, Sxx, Syy, Sxy, R, maxG, maxR, minR, pts: [P(flat, 'flat'), P(edge, 'edge'), P(corner, 'corner')] };
+}
+
+function prepEdges() {
+  if (!S.lastImg || (E.key === S.lastImgKey && E.pathRef === S.lastImgPath)) return;
+  const src = S.lastImg, [w0, h0] = srcSize(src), P = S.lastImgPath;
+  let sx = 0, sy = 0, sw = w0, sh = h0, a = 1;
+  if (P) {   // crop to the traced shape plus a margin, so the grid spends its pixels on the shape
+    a = w0 / P.W;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const [x, y] of P.pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const mg = 0.12 * Math.max(x1 - x0, y1 - y0, 4);
+    sx = Math.max(0, (x0 - mg) * a); sy = Math.max(0, (y0 - mg) * a);
+    sw = Math.min(w0, (x1 + mg) * a) - sx; sh = Math.min(h0, (y1 + mg) * a) - sy;
+  }
+  const sc = 56 / Math.max(sw, sh);
+  const W = Math.max(8, Math.round(sw * sc)), H = Math.max(8, Math.round(sh * sc));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; g.drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
+  const d = g.getImageData(0, 0, W, H).data, L = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) L[i] = (0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2]) / 255;
+  Object.assign(E, computeEdgeMaps(L, W, H), { key: S.lastImgKey, pathRef: P, crop: { sx, sy, a, f: W / sw } });
+}
+
+function eig2(a, b, c) { // symmetric [[a,b],[b,c]]
+  const tr = a + c, disc = Math.sqrt(Math.max(0, (a - c) * (a - c) / 4 + b * b));
+  const l1 = tr / 2 + disc, l2 = tr / 2 - disc;
+  let vx = b, vy = l1 - a;
+  if (Math.hypot(vx, vy) < 1e-12) { vx = a >= c ? 1 : 0; vy = a >= c ? 0 : 1; }
+  const n = Math.hypot(vx, vy); return { l1, l2, vx: vx / n, vy: vy / n };
+}
+
+FIG.edges = {
+  onStep() { E.manual = null; },
+  mode(sec) {
+    if (E.manual) return E.manual;
+    const i = sec.idx; return i <= 2 ? 'gx' : i === 3 ? (sec.sp < 0.4 ? 'gy' : 'mag') : i === 4 ? 'corner' : 'mag';
+  },
+  draw(ctx, w, h, sec, dt) {
+    prepEdges(); if (!E.W) return;
+    const mode = this.mode(sec);
+    if (mode !== E.shownMode) { E.shownMode = mode; document.querySelectorAll('#segEdges button').forEach(b => b.classList.toggle('on', b.dataset.m === mode)); }
+    const W = E.W, H = E.H, total = W * H;
+    const scanning = !E.manual && sec.idx <= 1;
+    const q = !scanning ? total : sec.idx === 0 ? 0 : Math.min(total, Math.floor(sec.sp * 1.2 * total));
+    const now = performance.now();
+    let wx, wy, tag = '';
+    if (scanning && q < total) { wx = q % W; wy = (q / W) | 0; }
+    else if (E.hover && now - E.hoverT < 2500) { [wx, wy] = E.hover; }
+    else { E.cyc += dt; const p = E.pts[Math.floor(E.cyc / 2.6) % 3]; wx = p.x; wy = p.y; tag = p.name; }
+
+    const gap = 28, top = 22, panelH = Math.max(120, Math.min(190, h * 0.3));
+    const cs = Math.max(2, Math.min((w - gap) / (2 * W), (h - panelH - top - 24) / H));
+    const gw = cs * W, gh = cs * H, x0 = (w - 2 * gw - gap) / 2, x1 = x0 + gw + gap;
+    E.layout = { x0, x1, y0: top, cs };
+
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const v = Math.round(E.L[y * W + x] * 255); ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(x0 + x * cs, top + y * cs, cs + 0.6, cs + 0.6);
+    }
+    ctx.fillStyle = C.panel; ctx.fillRect(x1, top, gw, gh);
+    for (let i = 0; i < q; i++) {
+      let a = 0, col = C.fg;
+      if (mode === 'gx' || mode === 'gy') { const v = (mode === 'gx' ? E.Gx : E.Gy)[i] / E.maxG; col = v > 0 ? C.accent2 : C.accent; a = Math.pow(Math.min(1, Math.abs(v)), 0.7); }
+      else if (mode === 'mag') a = Math.pow(E.mag[i] / E.maxG, 0.8);
+      else { const r = E.R[i]; if (r > 0) { col = C.accent2; a = Math.pow(r / E.maxR, 0.45); } else { col = C.accent; a = 0.5 * Math.pow(r / E.minR, 0.6); } }
+      if (a > 0.015) { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(x1 + (i % W) * cs, top + ((i / W) | 0) * cs, cs + 0.6, cs + 0.6); }
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(x0, top, gw, gh); ctx.strokeRect(x1, top, gw, gh);
+    const outName = { gx: 'Gx = h * x  (orange +, blue −)', gy: 'Gy, the kernel turned on its side', mag: 'gradient magnitude |∇x|', corner: 'Harris score  (orange: corner, blue: edge)' }[mode];
+    label(ctx, 'image x[m, n]', x0, top - 8, C.muted, 'left', 12.5);
+    label(ctx, outName, x1, top - 8, C.muted, 'left', 12.5);
+
+    if (!E.manual && sec.idx === 5 && S.lastImgPath) {
+      const P = S.lastImgPath, cr = E.crop;
+      ctx.strokeStyle = C.accent2; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+      for (const gx0 of [x0, x1]) {
+        ctx.beginPath();
+        P.pts.forEach(([px, py], j) => {
+          const X = gx0 + ((px + 0.5) * cr.a - cr.sx) * cr.f * cs, Y = top + ((py + 0.5) * cr.a - cr.sy) * cr.f * cs;
+          j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+        });
+        ctx.closePath(); ctx.stroke();
+      }
+    }
+
+    const r = mode === 'corner' ? 2 : 1;
+    ctx.strokeStyle = C.accent2; ctx.lineWidth = 2.2;
+    ctx.strokeRect(x0 + (wx - r) * cs, top + (wy - r) * cs, (2 * r + 1) * cs, (2 * r + 1) * cs);
+    ctx.strokeRect(x1 + wx * cs, top + wy * cs, cs, cs);
+    ctx.beginPath(); ctx.moveTo(x0 + (wx + r + 1) * cs, top + (wy + 0.5) * cs); ctx.lineTo(x1 + wx * cs, top + (wy + 0.5) * cs);
+    ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
+    if (tag) label(ctx, tag, x0 + (wx - r) * cs, top + (wy + r + 1) * cs + 15, C.accent2, 'left', 13, '600');
+
+    this.panel(ctx, mode, wx, wy, w, top + gh + 22, h - (top + gh + 22));
+  },
+  panel(ctx, mode, wx, wy, w, y, ph) {
+    const W = E.W, H = E.H, at = (x, yy) => E.L[Math.min(H - 1, Math.max(0, yy)) * W + Math.min(W - 1, Math.max(0, x))];
+    const i = wy * W + wx;
+    const mono = s => `${s}px "IBM Plex Mono", ui-monospace, monospace`;
+    if (mode === 'gx' || mode === 'gy') {
+      const K = SOBEL[mode], tc = Math.max(18, Math.min(34, (ph - 26) / 3)), tw = 3 * tc;
+      const total = tw * 2 + 60 + 40 + 150, sx = Math.max(10, (w - total) / 2), ty = y + 18;
+      label(ctx, 'pixels under the window', sx, y + 8, C.muted, 'left', 12);
+      label(ctx, 'weights (h flipped)', sx + tw + 50, y + 8, C.muted, 'left', 12);
+      let sum = 0;
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        const v = at(wx + c - 1, wy + r - 1), kv = K[r][c]; sum += v * kv;
+        const g = Math.round(v * 255);
+        ctx.fillStyle = `rgb(${g},${g},${g})`; ctx.fillRect(sx + c * tc, ty + r * tc, tc - 1, tc - 1);
+        ctx.strokeStyle = C.faint; ctx.lineWidth = 1; ctx.strokeRect(sx + c * tc + 0.5, ty + r * tc + 0.5, tc - 2, tc - 2);
+        ctx.font = mono(Math.round(tc * 0.34)); ctx.textAlign = 'center'; ctx.fillStyle = v < 0.55 ? '#fff' : '#111';
+        ctx.fillText(v.toFixed(2), sx + c * tc + tc / 2, ty + r * tc + tc * 0.62);
+        const kx = sx + tw + 50 + c * tc;
+        ctx.strokeStyle = C.line; ctx.strokeRect(kx, ty + r * tc, tc - 1, tc - 1);
+        ctx.font = mono(Math.round(tc * 0.42)); ctx.fillStyle = kv > 0 ? C.accent2 : kv < 0 ? C.accent : C.muted;
+        ctx.fillText(String(kv), kx + tc / 2, ty + r * tc + tc * 0.66);
+      }
+      ctx.textAlign = 'center'; ctx.fillStyle = C.muted; ctx.font = mono(18);
+      ctx.fillText('×', sx + tw + 25, ty + tw / 2 + 6);
+      ctx.fillText('→', sx + 2 * tw + 50 + 22, ty + tw / 2 + 6);
+      ctx.textAlign = 'left'; ctx.font = mono(24); ctx.fillStyle = sum > 1e-6 ? C.accent2 : sum < -1e-6 ? C.accent : C.fg;
+      ctx.fillText((sum >= 0 ? ' ' : '') + sum.toFixed(2), sx + 2 * tw + 50 + 44, ty + tw / 2 + 8);
+      label(ctx, 'sum of the 9 products', sx + 2 * tw + 50 + 44, ty + tw / 2 + 28, C.muted, 'left', 12);
+    } else if (mode === 'mag') {
+      const gx = E.Gx[i], gy = E.Gy[i], m = E.mag[i], cx = w / 2 - 150, cy = y + ph / 2 - 6, L = Math.min(60, ph / 2 - 12);
+      ring(ctx, cx, cy, L, C.line, 1);
+      if (m > 1e-6) arrow(ctx, cx, cy, cx + gx / E.maxG * L, cy + gy / E.maxG * L, C.accent2, 2.4, 10);
+      label(ctx, 'gradient direction', cx, cy + L + 18, C.muted, 'center', 12);
+      ctx.font = mono(15); ctx.fillStyle = C.fg; ctx.textAlign = 'left';
+      ctx.fillText(`Gx = ${gx.toFixed(2)}`, cx + L + 40, cy - 20);
+      ctx.fillText(`Gy = ${gy.toFixed(2)}`, cx + L + 40, cy + 2);
+      ctx.fillText(`|∇x| = √(Gx² + Gy²) = ${m.toFixed(2)}`, cx + L + 40, cy + 24);
+    } else {
+      const sz = Math.max(90, Math.min(ph - 8, 180)), cx = w / 2 - 110, cy = y + sz / 2 + 2, half = sz / 2 - 6;
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(cx - sz / 2, cy - sz / 2, sz, sz);
+      ctx.beginPath(); ctx.moveTo(cx - half, cy); ctx.lineTo(cx + half, cy); ctx.moveTo(cx, cy - half); ctx.lineTo(cx, cy + half); ctx.stroke();
+      const sc = half / E.maxG;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const xx = wx + dx, yy = wy + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const j = yy * W + xx; dot(ctx, cx + E.Gx[j] * sc, cy + E.Gy[j] * sc, 2.6, C.accent);
+      }
+      const { l1, l2, vx, vy } = eig2(E.Sxx[i], E.Sxy[i], E.Syy[i]);
+      const a = Math.sqrt(Math.max(0, l1) / 25) * sc * 1.7, b = Math.sqrt(Math.max(0, l2) / 25) * sc * 1.7;
+      ctx.strokeStyle = C.accent2; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(1.5, a), Math.max(1.5, b), Math.atan2(vy, vx), 0, TAU); ctx.stroke();
+      label(ctx, 'gradients in the 5×5 window', cx, cy + sz / 2 + 16, C.muted, 'center', 12);
+      const Lref = 25 * E.maxG * E.maxG;
+      const verdict = l1 < 0.01 * Lref ? 'flat: both λ small' : l2 < 0.12 * l1 ? 'edge: one λ large' : 'corner: both λ large';
+      const tx = cx + sz / 2 + 28;
+      label(ctx, verdict, tx, cy - 22, C.accent2, 'left', 17, '600');
+      ctx.font = mono(14); ctx.fillStyle = C.fg; ctx.textAlign = 'left';
+      ctx.fillText(`λ₁ = ${l1.toFixed(2)}   λ₂ = ${l2.toFixed(2)}`, tx, cy + 4);
+      ctx.fillText(`Harris = ${E.R[i].toFixed(3)}`, tx, cy + 26);
+    }
+  },
+};
+
+/* ---------------- 2. the outline as a signal ---------------- */
+const SG = { capN: -1 };
+FIG.signal = {
+  draw(ctx, w, h, sec) {
+    const N = S.N, P = sec.idx < 2 ? clamp01((sec.idx + sec.sp) / 1.9) : 1;
+    const n = Math.min(N - 1, Math.round(P * (N - 1)));
+    const wide = w > h * 1.15;
+    const sw = wide ? w * 0.46 : w, sh = wide ? h : h * 0.5;
+    const v = sampleView(sw, sh, true, 24);
+    axes(ctx, v, sw, sh);
+    ctx.strokeStyle = C.orig; ctx.lineWidth = 1.2; outlinePath(ctx, v); ctx.stroke();
+    const hs = hues(), rr = N > 256 ? 1.7 : 2.6;
+    for (let m = 0; m <= n; m++) dot(ctx, v.X(S.re[m]), v.Y(S.im[m]), rr, hs[m]);
+    const X = v.X(S.re[n]), Y = v.Y(S.im[n]);
+    arrow(ctx, v.X(0), v.Y(0), X, Y, C.fg, 1.8);
+    ring(ctx, X, Y, 7, C.fg, 1.8);
+    label(ctx, `x[${n}]`, X + 11, Y - 9, C.fg, 'left', 14, '600');
+
+    const px0 = wide ? sw + 36 : 44, pw = wide ? w - sw - 46 : w - 56;
+    const ptop = wide ? 30 : sh + 22, pH = ((wide ? h - 30 : h - sh - 22) - 46) / 2;
+    const R = S.rmax || 1;
+    [[S.re, 'Re{x[n]}', C.accent], [S.im, 'Im{x[n]}', C.accent2]].forEach(([arr, name, col], j) => {
+      const t0 = ptop + j * (pH + 30), mid = t0 + pH / 2;
+      const PX = m => px0 + m / (2 * N) * pw, PY = val => mid - val / R * (pH / 2) * 0.92;
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(px0, mid); ctx.lineTo(px0 + pw, mid); ctx.stroke();
+      ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(PX(N), t0); ctx.lineTo(PX(N), t0 + pH); ctx.stroke(); ctx.setLineDash([]);
+      label(ctx, name, px0, t0 - 6, C.fg, 'left', 13, '600');
+      label(ctx, 'n = N', PX(N) + 4, t0 + pH - 2, C.muted, 'left', 11);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.lineJoin = 'round';
+      ctx.beginPath(); for (let m = 0; m <= n; m++) { const xx = PX(m), yy = PY(arr[m]); m ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke();
+      if (sec.idx === 2) {
+        const upto = Math.round(sec.sp * 1.4 * N);
+        ctx.globalAlpha = 0.45; ctx.beginPath();
+        for (let m = 0; m <= Math.min(N, upto); m++) { const xx = PX(N + m), yy = PY(arr[m % N]); m ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+        ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      dot(ctx, PX(n), PY(arr[n]), 4, col);
+    });
+    if (n !== SG.capN) { SG.capN = n; $('#capSignal').innerHTML = tex(`x[${n}] = ${cTex(S.re[n], S.im[n])}`); }
+  },
+};
+
+/* ---------------- 3. un-spin and average ---------------- */
+const U = { k: 1, z: null, capKey: '' };
+FIG.unspin = {
+  draw(ctx, w, h, sec) {
+    const N = S.N, k = U.k, w0 = TAU / N;
+    const s = sec.idx === 0 ? 0 : sec.idx === 1 ? ease(clamp01(sec.sp * 1.15)) : 1;
+    const wl = w * 0.66, R = S.rmax * 1.05;
+    const v = makeView(-R, R, -R, R, wl, h, 18);
+    axes(ctx, v, wl, h);
+    ctx.strokeStyle = C.orig; ctx.lineWidth = 1.2; outlinePath(ctx, v); ctx.stroke();
+    const hs = hues(); let mr = 0, mi = 0;
+    for (let n = 0; n < N; n++) {
+      const a = -s * k * w0 * n, c = Math.cos(a), sn = Math.sin(a);
+      const yr = S.re[n] * c - S.im[n] * sn, yi = S.re[n] * sn + S.im[n] * c;
+      mr += yr; mi += yi;
+      dot(ctx, v.X(yr), v.Y(yi), N > 256 ? 1.6 : 2.4, hs[n]);
+    }
+    mr /= N; mi /= N;
+    arrow(ctx, v.X(0), v.Y(0), v.X(mr), v.Y(mi), C.fg, 2.4);
+    dot(ctx, v.X(mr), v.Y(mi), 5, C.fg);
+    // magnified view of the average
+    const ix = wl + 14, iw = w - ix - 4, ih = Math.min(iw, h - 70), iy = (h - ih) / 2;
+    if (iw < 90) return;
+    const T = term(k), target = Math.max(Math.hypot(mr, mi), T.mag, 1e-6) * 1.35;
+    U.z = U.z == null ? target : U.z + (target - U.z) * 0.1;
+    const vz = makeView(-U.z, U.z, -U.z, U.z, iw, ih, 12, ix, iy);
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(ix, iy, iw, ih);
+    ctx.save(); ctx.beginPath(); ctx.rect(ix, iy, iw, ih); ctx.clip();
+    axes(ctx, vz, iw, ih, ix, iy);
+    ctx.setLineDash([3, 4]); ring(ctx, vz.X(0), vz.Y(0), T.mag * vz.s, C.faint, 1); ctx.setLineDash([]);
+    arrow(ctx, vz.X(0), vz.Y(0), vz.X(mr), vz.Y(mi), C.accent2, 2.4);
+    ctx.restore();
+    label(ctx, `average, magnified ×${fmt(vz.s / v.s, 1)}`, ix, iy - 8, C.muted, 'left', 12);
+    label(ctx, s >= 0.999 ? `= X[${k}]` : `${Math.round(s * 100)}% un-spun`, ix + iw / 2, iy + ih + 20, s >= 0.999 ? C.accent2 : C.muted, 'center', 14, '600');
+    const key = S.version + ':' + k;
+    if (U.capKey !== key) { U.capKey = key; $('#capUnspin').innerHTML = tex(String.raw`X[${k}] = ${cTex(T.re, T.im)} = ${polarTex(T.re, T.im)}`); }
+  },
+};
+
+/* ---------------- 4. one circle per term, then the chain ---------------- */
+const CC = { set: 'low', comps: [], init: [], Rmax: 1, curve: null, bb: null, cam: null, t: 0, manual: null, raw: 0, showShape: true, btnState: '' };
+function compColor(i, n) { return `hsl(${Math.round(205 + 300 * i / n) % 360} ${C.dark ? '72%' : '64%'} ${C.dark ? '64%' : '45%'})`; }
+function initComps(set) {
+  CC.set = set;
+  let ks = set === 'large' ? S.byMag.slice(0, 9).map(T => T.k) : set === 'low2' ? [-2, -1, 0, 1, 2] : [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+  ks = ks.slice().sort((a, b) => a - b);
+  CC.comps = ks.map(k => {
+    const T = term(k);
+    if (set === 'blank') return { k, mag: k === 1 ? 60 : 0, ph: 0 };
+    return { k, mag: T.mag, ph: T.ph };
+  });
+  CC.init = CC.comps.map(c => ({ ...c }));
+  CC.Rmax = set === 'blank' ? 100 : Math.max(20, 1.5 * Math.max(...CC.comps.map(c => c.mag)));
+  CC.initMax = Math.max(1e-6, ...CC.comps.map(c => c.mag));
+  CC.curve = null;
+}
+const knobText = c => `|X| = ${fmt(c.mag, 1)}   ∠X = ${Math.round(c.ph * 180 / Math.PI)}°`;
+function renderKnobs() {
+  const el = $('#knobList'); if (!el) return;
+  const n = CC.comps.length;
+  el.innerHTML = CC.comps.map((c, i) => `<div class="knob" style="--c:${compColor(i, n)}">
+    <span class="sw"></span><span class="kk">k = ${c.k}</span>
+    <input type="range" data-i="${i}" data-f="mag" min="0" max="${CC.Rmax.toFixed(3)}" step="any" value="${c.mag}" aria-label="Size of the k = ${c.k} circle">
+    <input type="range" data-i="${i}" data-f="ph" min="${(-Math.PI).toFixed(4)}" max="${Math.PI.toFixed(4)}" step="0.01" value="${c.ph}" aria-label="Starting angle of the k = ${c.k} circle">
+    <output id="ko${i}">${knobText(c)}</output></div>`).join('');
+  el.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+    const i = +inp.dataset.i, c = CC.comps[i];
+    c[inp.dataset.f] = +inp.value; CC.curve = null;
+    $('#ko' + i).textContent = knobText(c);
+  }));
+}
+const compTerms = () => CC.comps.map(c => ({ k: c.k, re: c.mag * Math.cos(c.ph), im: c.mag * Math.sin(c.ph), mag: c.mag }));
+
+FIG.circles = {
+  onStep() { CC.manual = null; },
+  draw(ctx, w, h, sec, dt) {
+    const N = S.N, comps = CC.comps, n = comps.length; if (!n) return;
+    CC.t = (CC.t + dt * N / 12) % N;
+    const scrollRaw = sec.idx <= 1 ? 0 : sec.idx === 2 ? clamp01((sec.sp - 0.1) / 0.7) : 1;
+    if (CC.manual === null) CC.raw = scrollRaw;
+    else CC.raw = CC.manual > CC.raw ? Math.min(CC.manual, CC.raw + dt / 1.4) : Math.max(CC.manual, CC.raw - dt / 1.4);
+    const e = ease(CC.raw);
+    const want = CC.raw > 0.5 ? 'Pull apart' : 'Stack';
+    if (want !== CC.btnState) { CC.btnState = want; $('#stackBtn').textContent = want; }
+
+    const terms = compTerms();
+    if (!CC.curve) {
+      CC.curve = buildCurve(terms, N);
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let j = 0; j <= CC.curve.R; j++) { x0 = Math.min(x0, CC.curve.re[j]); x1 = Math.max(x1, CC.curve.re[j]); y0 = Math.min(y0, CC.curve.im[j]); y1 = Math.max(y1, CC.curve.im[j]); }
+      CC.bb = { x0, x1, y0, y1 };
+    }
+    // grid of separate circles
+    const cols = Math.max(1, Math.min(n, Math.ceil(Math.sqrt(n * w / h)))), rows = Math.ceil(n / cols);
+    const cw = w / cols, ch = h / rows, sCell = Math.min(cw, ch) * 0.36 / CC.initMax;
+    // camera for the chained view
+    let { x0, x1, y0, y1 } = CC.bb;
+    if (CC.showShape && S.bbox) { x0 = Math.min(x0, S.bbox.x0); x1 = Math.max(x1, S.bbox.x1); y0 = Math.min(y0, S.bbox.y0); y1 = Math.max(y1, S.bbox.y1); }
+    const span = Math.max(40, x1 - x0, y1 - y0), m = span * 0.14;
+    const tgt = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: Math.min((w - 40) / (x1 - x0 + 2 * m || span), (h - 40) / (y1 - y0 + 2 * m || span)) };
+    if (!CC.cam) CC.cam = { ...tgt };
+    const k8 = 1 - Math.exp(-dt * 4);
+    CC.cam.cx += (tgt.cx - CC.cam.cx) * k8; CC.cam.cy += (tgt.cy - CC.cam.cy) * k8; CC.cam.s += (tgt.s - CC.cam.s) * k8;
+    const cam = CC.cam, v = { s: cam.s, X: x => w / 2 + (x - cam.cx) * cam.s, Y: y => h / 2 - (y - cam.cy) * cam.s };
+
+    if (e < 0.999) {
+      ctx.globalAlpha = 1 - e;
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath();
+      for (let c = 1; c < cols; c++) { ctx.moveTo(c * cw, 6); ctx.lineTo(c * cw, h - 6); }
+      for (let r = 1; r < rows; r++) { ctx.moveTo(6, r * ch); ctx.lineTo(w - 6, r * ch); }
+      ctx.stroke();
+      comps.forEach((c, i) => {
+        const lx = (i % cols) * cw + 12, ly = Math.floor(i / cols) * ch + 20;
+        label(ctx, `k = ${c.k}`, lx, ly, compColor(i, n), 'left', 14, '600');
+        label(ctx, c.k === 0 ? 'constant' : `${Math.abs(c.k)} turn${Math.abs(c.k) > 1 ? 's' : ''} ${c.k > 0 ? '↺' : '↻'}`, lx, ly + 16, C.muted, 'left', 12);
+      });
+      ctx.globalAlpha = 1;
+    }
+    const tip = tipAt(terms, CC.t, N);
+    if (e > 0.001) {
+      if (CC.showShape && S.re) { ctx.globalAlpha = e; ctx.strokeStyle = C.orig; ctx.lineWidth = 6; ctx.lineJoin = 'round'; outlinePath(ctx, v); ctx.stroke(); ctx.globalAlpha = 1; }
+      drawCurve(ctx, v, CC.curve, C.accent, 0.3 * e, 1.6);
+      if (e > 0.97) drawTail(ctx, v, CC.curve, CC.t, N, tip, C.accent, 0.9, 2.6);
+    }
+    const order = comps.map((c, i) => i).sort((a, b) => (comps[a].k === 0 ? -1 : comps[b].k === 0 ? 1 : comps[b].mag - comps[a].mag));
+    let wx = 0, wy = 0;
+    for (const i of order) {
+      const c = comps[i], col = compColor(i, n);
+      const a = c.ph + c.k * TAU * CC.t / N, tx = c.mag * Math.cos(a), ty = c.mag * Math.sin(a);
+      const gx = (i % cols + 0.5) * cw, gy = (Math.floor(i / cols) + 0.5) * ch + 8;
+      const X0 = gx + (v.X(wx) - gx) * e, Y0 = gy + (v.Y(wy) - gy) * e, sc = sCell + (v.s - sCell) * e;
+      if (c.k !== 0 && c.mag * sc > 0.5) {
+        ctx.strokeStyle = col; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(X0, Y0, c.mag * sc, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      const X1 = X0 + tx * sc, Y1 = Y0 - ty * sc;
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X1, Y1); ctx.stroke();
+      dot(ctx, X0, Y0, 2.2, col); dot(ctx, X1, Y1, 3.6, col);
+      wx += tx; wy += ty;
+    }
+    if (e > 0.97) dot(ctx, v.X(tip[0]), v.Y(tip[1]), 5, C.accent2);
+  },
+};
+
+/* ---------------- 5. corners and high frequencies ---------------- */
+const K5 = { t: 0, key: '', curve: null, terms: null, corner: null, cornerV: -1, manualK: null, shownK: -1 };
+function findCorner() {
+  const N = S.N, w = Math.max(2, Math.round(N / 96));
+  let best = -1, bi = 0;
+  for (let n = 0; n < N; n++) {
+    const a = (n - w + N) % N, b = (n + w) % N;
+    const ax = S.re[n] - S.re[a], ay = S.im[n] - S.im[a], bx = S.re[b] - S.re[n], by = S.im[b] - S.im[n];
+    const ang = Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by));
+    if (ang > best) { best = ang; bi = n; }
+  }
+  return { n: bi, ang: best };
+}
+FIG.corners = {
+  onStep() { K5.manualK = null; },
+  draw(ctx, w, h, sec, dt) {
+    const N = S.N, half = N / 2;
+    const P = sec.idx === 0 ? sec.sp * 0.45 : sec.idx === 1 ? 0.45 + sec.sp * 0.22 : sec.idx === 2 ? 0.67 + sec.sp * 0.33 : 1;
+    const K = Math.min(half, K5.manualK ?? Math.max(1, Math.round(Math.pow(half, P))));
+    if (K !== K5.shownK) { K5.shownK = K; const sl = $('#k5'); sl.max = half; sl.value = K; $('#k5out').textContent = K; }
+    const key = S.version + ':' + K;
+    if (K5.key !== key) {
+      K5.key = key;
+      K5.terms = drawOrder(S.terms.filter(T => Math.abs(T.k) <= K));
+      K5.curve = buildCurve(K5.terms, N);
+      let e = 0; for (const T of K5.terms) if (T.k !== 0) e += T.mag * T.mag;
+      $('#capCorners').innerHTML = `${K5.terms.length} circles, ${S.energy > 0 ? (100 * e / S.energy).toFixed(2) : '100'}% of the energy ${tex('\\textstyle\\sum_{k\\neq0}|X[k]|^2')}`;
+    }
+    if (K5.cornerV !== S.version) { K5.corner = findCorner(); K5.cornerV = S.version; }
+    K5.t = (K5.t + dt * N / 12) % N;
+
+    const specH = Math.max(80, Math.min(130, h * 0.2)), mainH = h - specH - 52;
+    const lensR = Math.max(48, Math.min(115, w * 0.15, mainH * 0.32));
+    const mainW = w - 2 * lensR - 30;
+    const v = sampleView(mainW, mainH, false, 24);
+    ctx.strokeStyle = C.orig; ctx.lineWidth = 6; ctx.lineJoin = 'round'; outlinePath(ctx, v); ctx.stroke();
+    drawCurve(ctx, v, K5.curve, C.accent, 0.25, 1.5);
+    const tip = tipAt(K5.terms, K5.t, N);
+    drawTail(ctx, v, K5.curve, K5.t, N, tip, C.accent, 0.9, 2.4);
+    drawChain(ctx, v, K5.terms, K5.t, N, true);
+    dot(ctx, v.X(tip[0]), v.Y(tip[1]), 4.5, C.accent2);
+
+    // magnifier on the sharpest corner
+    const cn = K5.corner.n, cxw = S.re[cn], cyw = S.im[cn];
+    const span = Math.max(S.bbox.x1 - S.bbox.x0, S.bbox.y1 - S.bbox.y0), lw = span * 0.075;
+    const mx = v.X(cxw), my = v.Y(cyw), mr = lw * v.s;
+    const lx = w - lensR - 8, ly = lensR + 26;
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = C.accent2; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(lx, ly); ctx.stroke(); ctx.globalAlpha = 1;
+    ring(ctx, mx, my, mr, C.accent2, 1.6);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(lx, ly, lensR, 0, TAU); ctx.fillStyle = C.bg; ctx.fill(); ctx.clip();
+    const zf = lensR / lw, lv = { s: zf, X: x => lx + (x - cxw) * zf, Y: y => ly - (y - cyw) * zf };
+    ctx.strokeStyle = C.orig; ctx.lineWidth = 9; ctx.lineJoin = 'round'; outlinePath(ctx, lv); ctx.stroke();
+    drawCurve(ctx, lv, K5.curve, C.accent, 1, 2.6);
+    for (let n = 0; n < N; n++) { const X = lv.X(S.re[n]), Y = lv.Y(S.im[n]); if (Math.hypot(X - lx, Y - ly) < lensR) dot(ctx, X, Y, 2.4, C.muted); }
+    ctx.restore();
+    ring(ctx, lx, ly, lensR, C.accent2, 1.6);
+    label(ctx, 'sharpest corner, magnified', lx, ly + lensR + 18, C.muted, 'center', 12);
+
+    // spectrum: log scale so the small high-|k| tail is visible
+    const sy = mainH + 30, sx0 = 40, sw = w - 52;
+    let mx2 = 1e-12; for (const T of S.terms) if (T.k !== 0) mx2 = Math.max(mx2, T.mag);
+    const XK = k => sx0 + (k + half + 0.5) / N * sw;
+    ctx.fillStyle = C.accent; ctx.globalAlpha = 0.07; ctx.fillRect(XK(-K - 0.5), sy - 4, XK(K + 0.5) - XK(-K - 0.5), specH + 4); ctx.globalAlpha = 1;
+    ctx.lineWidth = Math.max(1, Math.min(3, sw / N * 0.6));
+    for (const T of S.terms) {
+      if (T.mag <= 0) continue;
+      const lv2 = Math.max(-4, Math.log10(T.mag / mx2)), hh = (lv2 + 4) / 4 * specH;
+      if (hh <= 0) continue;
+      ctx.strokeStyle = Math.abs(T.k) <= K ? C.accent : C.faint;
+      ctx.beginPath(); ctx.moveTo(XK(T.k), sy + specH); ctx.lineTo(XK(T.k), sy + specH - hh); ctx.stroke();
+    }
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx0, sy + specH + 0.5); ctx.lineTo(sx0 + sw, sy + specH + 0.5); ctx.stroke();
+    label(ctx, 'log |X[k]|', sx0, sy - 8, C.muted, 'left', 12);
+    label(ctx, `kept: |k| ≤ ${K}`, XK(0), sy - 8, C.accent, 'center', 12, '600');
+    label(ctx, `−${half}`, sx0, sy + specH + 15, C.muted, 'left', 11);
+    label(ctx, '0', XK(0), sy + specH + 15, C.muted, 'center', 11);
+    label(ctx, `${half - 1}`, sx0 + sw, sy + specH + 15, C.muted, 'right', 11);
+    if (K < half * 0.8) label(ctx, 'discarded: the fast circles', sx0 + sw, sy - 8, C.muted, 'right', 12);
+  },
+};
+
+/* ================================================================
+   Data changes and wiring
+   ================================================================ */
+function onDataChanged() {
+  drawThumb();
+  $('#count').max = S.N;
+  if (S.count > S.N) { S.count = S.N; $('#count').value = S.N; }
+  initComps(CC.set); renderKnobs();
+  K5.key = ''; U.capKey = ''; SG.capN = -1; U.z = null;
+}
+
+function syncOutlineControls() {
+  $('#thr').value = S.threshold; $('#thrOut').textContent = S.threshold;
+  $('#invert').checked = S.invert;
+  $('#close').value = S.closeR; $('#closeOut').textContent = S.closeR + ' px';
+  $('#smooth').value = S.smooth; $('#smoothOut').textContent = S.smooth;
+}
+
+function inView(el) { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; }
+
+function init() {
+  readColors();
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  mq.addEventListener && mq.addEventListener('change', () => { readColors(); drawThumb(); renderKnobs(); });
+
+  // file input / drop / paste
+  $('#file').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
+  let dragDepth = 0;
+  const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  window.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; $('#dropOverlay').hidden = false; });
+  window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener('dragleave', e => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('#dropOverlay').hidden = true; });
+  window.addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); dragDepth = 0; $('#dropOverlay').hidden = true;
+    const f = e.dataTransfer.files[0]; if (f) loadFile(f);
+  });
+  window.addEventListener('paste', e => {
+    const item = Array.from(e.clipboardData?.items || []).find(it => it.type.startsWith('image/'));
+    if (item) loadFile(item.getAsFile());
+  });
+
+  // shapes
+  document.querySelectorAll('#samples button[data-sample]').forEach(b =>
+    b.addEventListener('click', () => { setDrawMode(false); useImage(makeSample(b.dataset.sample), b.dataset.sample); }));
+  document.querySelectorAll('#curves button').forEach(b =>
+    b.addEventListener('click', () => { setDrawMode(false); useCurve(b.dataset.curve, b); }));
+  $('#spellBtn').addEventListener('click', spell);
+  $('#spellText').addEventListener('keydown', e => { if (e.key === 'Enter') spell(); });
+  document.querySelectorAll('input[name=trace]').forEach(r => r.addEventListener('change', e => {
+    S.traceAll = e.target.value === 'all'; if (S.score && S.mode === 'image') buildMaskAndContour();
+  }));
+  $('#drawBtn').addEventListener('click', () => setDrawMode(!S.drawMode));
+  const st = $('#stage');
+  st.addEventListener('pointerdown', e => {
+    if (!S.drawMode) return;
+    st.setPointerCapture(e.pointerId);
+    const r = st.getBoundingClientRect(); S.stroke = [[e.clientX - r.left, e.clientY - r.top]];
+  });
+  st.addEventListener('pointermove', e => {
+    if (!S.drawMode || !S.stroke) return;
+    const r = st.getBoundingClientRect(), p = [e.clientX - r.left, e.clientY - r.top], q = S.stroke[S.stroke.length - 1];
+    if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= 2) S.stroke.push(p);
+  });
+  st.addEventListener('pointerup', () => { if (S.drawMode && S.stroke) finishStroke(); });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && S.drawMode) { S.stroke = null; setDrawMode(false); }
+    if (e.key === ' ' && e.target === document.body && inView($('#stage')) && $('#stage').getBoundingClientRect().top > -100) { e.preventDefault(); $('#play').click(); }
+  });
+
+  // outline controls
+  $('#thr').addEventListener('input', e => { S.threshold = +e.target.value; $('#thrOut').textContent = S.threshold; if (S.score && S.mode === 'image') buildMaskAndContour(); });
+  $('#close').addEventListener('input', e => { S.closeR = +e.target.value; $('#closeOut').textContent = S.closeR + ' px'; if (S.score && S.mode === 'image') buildMaskAndContour(); });
+  $('#smooth').addEventListener('input', e => { S.smooth = +e.target.value; $('#smoothOut').textContent = S.smooth; if (S.score && S.mode === 'image') buildMaskAndContour(); });
+  $('#invert').addEventListener('change', e => { S.invert = e.target.checked; if (S.score && S.mode === 'image') buildMaskAndContour(); });
+  $('#autoThr').addEventListener('click', () => { S.threshold = S.otsu; syncOutlineControls(); if (S.score && S.mode === 'image') buildMaskAndContour(); });
+
+  // fourier controls
+  $('#Nsel').addEventListener('change', e => { S.N = +e.target.value; S.t = S.t % S.N; resampleAndCompute(); });
+  $('#count').addEventListener('input', e => { S.count = +e.target.value; updateActive(); });
+  document.querySelectorAll('input[name=keep]').forEach(r => r.addEventListener('change', e => { S.keepMode = e.target.value; updateActive(); }));
+  $('#speed').addEventListener('input', e => { S.periodSec = +e.target.value; $('#speedOut').textContent = S.periodSec + ' s'; });
+  $('#speedOut').textContent = S.periodSec + ' s';
+  $('#vCircles').addEventListener('change', e => S.showCircles = e.target.checked);
+  $('#vOrig').addEventListener('change', e => S.showOrig = e.target.checked);
+  $('#vSamples').addEventListener('change', e => S.showSamples = e.target.checked);
+  $('#vFollow').addEventListener('change', e => S.follow = e.target.checked);
+  $('#play').addEventListener('click', () => { S.playing = !S.playing; $('#play').textContent = S.playing ? 'Pause' : 'Play'; });
+  $('#restart').addEventListener('click', () => { S.t = 0; });
+  syncOutlineControls();
+
+  // article figures
+  setupScrolly();
+  renderMath($('#how'));
+  document.querySelectorAll('#segEdges button').forEach(b => b.addEventListener('click', () => { E.manual = b.dataset.m; }));
+  const ce = $('#cvEdges');
+  ce.addEventListener('pointermove', e => {
+    const L = E.layout; if (!L) return;
+    const r = ce.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    for (const gx0 of [L.x0, L.x1]) {
+      const cx = Math.floor((x - gx0) / L.cs), cy = Math.floor((y - L.y0) / L.cs);
+      if (cx >= 0 && cy >= 0 && cx < E.W && cy < E.H) { E.hover = [cx, cy]; E.hoverT = performance.now(); }
+    }
+  });
+  ce.addEventListener('pointerleave', () => { E.hoverT = -1e9; });
+  document.querySelectorAll('#kChips button').forEach(b => {
+    b.classList.toggle('on', +b.dataset.k === U.k);
+    b.addEventListener('click', () => { U.k = +b.dataset.k; U.z = null; document.querySelectorAll('#kChips button').forEach(x => x.classList.toggle('on', x === b)); });
+  });
+  $('#cset').addEventListener('change', e => { initComps(e.target.value); renderKnobs(); CC.showShape = e.target.value !== 'blank'; $('#showShape').checked = CC.showShape; });
+  $('#creset').addEventListener('click', () => { CC.comps = CC.init.map(c => ({ ...c })); CC.curve = null; renderKnobs(); });
+  $('#showShape').addEventListener('change', e => { CC.showShape = e.target.checked; });
+  $('#stackBtn').addEventListener('click', () => { CC.manual = CC.raw > 0.5 ? 0 : 1; });
+  $('#k5').addEventListener('input', e => { K5.manualK = +e.target.value; });
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { S.playing = false; $('#play').textContent = 'Play'; }
+  useImage(makeSample('pi'), 'pi');
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
+    updateScroll();
+    if (inView($('#demo'))) drawStage(dt);
+    if (S.re) for (const sec of SECS) {
+      if (!sec.visible) continue;
+      labelFamily = SANS;
+      const { ctx, w, h } = fitCanvas(sec.cv);
+      FIG[sec.name].draw(ctx, w, h, sec, dt);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  window.addEventListener('resize', () => drawThumb());
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
