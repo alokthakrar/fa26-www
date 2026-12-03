@@ -169,7 +169,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
   <div>
     <a class="back" href="../" style="display:inline-block;margin-bottom:14px;color:var(--muted);text-decoration:none;font-size:14px">← EE66 demos</a>
     <h1>Fourier Circles</h1>
-    <p>Any closed curve, even one traced out of a photograph, is a sum of circles spinning at whole-number speeds. Load a shape here, then scroll down to see why it works.</p>
+    <p>Any closed curve is a sum of circles spinning at whole-number speeds. Load a shape, then scroll down to see why.</p>
   </div>
   <a class="jump" href="#how">How it works ↓</a>
 </header>
@@ -254,7 +254,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 
 <article id="how">
   <div class="lede">
-    <p>Two ideas you already know do all of the work here. Convolution finds the outline, and the DTFS turns that outline into circles. Every figure below follows whatever shape is loaded in the demo, so you can swap in your own picture and scroll through it again.</p>
+    <p>Convolution finds the outline, and the DTFS turns it into circles. Every figure below follows the shape loaded above.</p>
   </div>
 
   <section class="scrolly" data-sec="edges">
@@ -270,21 +270,21 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
     <div class="steps">
       <div class="stp">
         <h2>Finding the outline</h2>
-        <p>A grayscale image is a 2D signal $x[m,n]$, one brightness value per pixel. Its outline is wherever that brightness changes abruptly, so before we can draw anything we need a way to measure change.</p>
+        <p>A grayscale image is a 2D signal $x[m,n]$. Its outline is wherever the brightness changes abruptly, so first we need a way to measure change.</p>
       </div>
       <div class="stp">
-        <p>We measure it with a convolution, the same flip-and-slide you know from 1D, now running in two directions:</p>
+        <p>That is a convolution, the same flip-and-slide as in 1D, now in two directions:</p>
         $$y[m,n] = \sum_{i}\sum_{j} h[i,j]\,x[m-i,\,n-j].$$
-        <p>A small kernel $h$ slides across the image, and at every stop the output pixel is a weighted sum of the nine pixels under the window. Keep scrolling to slide it.</p>
+        <p>Each output pixel is a weighted sum of the nine pixels under the window. Scroll to slide it.</p>
       </div>
       <div class="stp">
-        <p>This kernel is the Sobel filter, a difference across columns with a little smoothing down them, so it behaves like a discrete $\partial/\partial n$. Over a flat patch the left and right columns cancel and the output is zero. Straddling a vertical edge they disagree, and the output spikes, positive or negative depending on which side is darker.</p>
+        <p>The Sobel kernel subtracts the left column from the right, a discrete $\partial/\partial n$. On a flat patch it outputs zero; across a vertical edge it spikes, and the sign says which side is darker.</p>
       </div>
       <div class="stp">
-        <p>Turning the kernel on its side catches horizontal edges, and together the two outputs form the gradient $\nabla x \approx (G_x, G_y)$. Its magnitude $\sqrt{G_x^2 + G_y^2}$ lights up every edge no matter which way it runs, which is exactly the outline we are after.</p>
+        <p>Turned on its side it catches horizontal edges. Together they form the gradient $\nabla x \approx (G_x, G_y)$, and its magnitude lights up the whole outline.</p>
       </div>
       <div class="stp">
-        <p>Corners are where the gradient points two ways at once, so a corner detector looks for windows where both eigenvalues of $M = \sum \nabla x\,\nabla x^{\top}$ are large.</p>
+        <p>Corners are where the gradient points two ways at once, so both eigenvalues of $M = \sum \nabla x\,\nabla x^{\top}$ are large.</p>
       </div>
     </div>
   </section>
@@ -297,15 +297,14 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
     <div class="steps">
       <div class="stp">
         <h2>The outline is a signal</h2>
-        <p>Walk along the outline and drop $N$ points at equal spacing. Reading each point as a complex number,</p>
-        $$x[n] = \Re\{x[n]\} + i\,\Im\{x[n]\},$$
-        <p>turns the curve into a complex-valued signal, with horizontal position in the real part and vertical position in the imaginary part.</p>
+        <p>Drop $N$ evenly spaced points along the outline and read each one as a complex number,</p>
+        $$x[n] = \Re\{x[n]\} + i\,\Im\{x[n]\}.$$
       </div>
       <div class="stp">
-        <p>As the point travels around the shape, its two parts trace out two ordinary real signals. Nothing is lost in this bookkeeping: the pair of plots is the curve.</p>
+        <p>As the point travels around, its real and imaginary parts trace two ordinary signals. Together they are the curve.</p>
       </div>
       <div class="stp">
-        <p>One lap brings us back to where we started, so $x[n+N] = x[n]$. The signal is $N$-periodic, which means it has a DTFS. A curve that crosses itself is no different, since only the order of the points matters.</p>
+        <p>One lap returns to the start, so $x[n+N] = x[n]$: the signal is $N$-periodic and has a DTFS. Curves that cross themselves work the same way.</p>
       </div>
     </div>
   </section>
@@ -322,15 +321,15 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
     <div class="steps">
       <div class="stp">
         <h2>Where the coefficients come from</h2>
-        <p>The DTFS writes the path as a weighted sum of complex exponentials,</p>
-        $$x[n] = \sum_{k=-N/2}^{N/2-1} X[k]\,e^{i\omega_0 k n}, \qquad \omega_0 = \frac{2\pi}{N},$$
-        <p>and the analysis equation $X[k] = \frac{1}{N}\sum_n x[n]\,e^{-i\omega_0 k n}$ gives the weights. That equation has a picture.</p>
+        $$x[n] = \sum_{k=-N/2}^{N/2-1} X[k]\,e^{i\omega_0 k n}$$
+        $$X[k] = \frac{1}{N}\sum_{n=0}^{N-1} x[n]\,e^{-i\omega_0 k n}$$
+        <p>The second equation has a picture.</p>
       </div>
       <div class="stp">
-        <p>Multiplying sample $n$ by $e^{-i\omega_0 k n}$ rotates it backwards by $k\omega_0 n$. Doing that to every sample spins the whole path backwards at speed $k$, and the shape smears out into a cloud.</p>
+        <p>Multiplying sample $n$ by $e^{-i\omega_0 k n}$ rotates it back by $k\omega_0 n$, spinning the whole path backwards at speed $k$.</p>
       </div>
       <div class="stp">
-        <p>The term at speed $k$ is now standing still, while every other term still turns a whole number of times and averages to zero by orthogonality. So the average of the cloud is exactly $X[k]$: the center of mass of the path after spinning it backwards. Try a few other values of $k$.</p>
+        <p>Term $k$ now stands still while every other term averages to zero, so the center of mass of the cloud is exactly $X[k]$. Try other values of $k$.</p>
       </div>
     </div>
   </section>
@@ -361,16 +360,16 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
     <div class="steps">
       <div class="stp">
         <h2>One circle per term</h2>
-        <p>Each term $X[k]\,e^{i\omega_0 k n}$ is the basis vector $\psi_k[n] = e^{i\omega_0 k n}$, which runs $k$ times around the unit circle per period, stretched by $|X[k]|$ and started at the angle $\angle X[k]$. On its own, a term can only ever draw a circle.</p>
+        <p>Each term $X[k]\,e^{i\omega_0 k n}$ is the basis vector $\psi_k$, looping $k$ times per period, scaled by $|X[k]|$ and rotated by $\angle X[k]$. On its own, it draws a circle.</p>
       </div>
       <div class="stp">
-        <p>Here are the nine slowest terms of this shape, each spinning at its own speed. The knobs on the right set each coefficient. Turning one up only grows its own circle; the others never notice.</p>
+        <p>These are the nine slowest terms of this shape. Each knob sets one coefficient and changes only its own circle.</p>
       </div>
       <div class="stp">
-        <p>Now add them. Adding complex numbers means placing arrows tip to tail, so each circle rides on the end of the previous arm and the sum becomes a chain.</p>
+        <p>Adding complex numbers chains arrows tip to tail, so each circle rides on the end of the previous arm.</p>
       </div>
       <div class="stp">
-        <p>The end of the chain is $\sum_{k=-4}^{4} X[k]\,e^{i\omega_0 k t}$, and as $t$ runs it traces a curve. Nine circles already give the rough shape. Nudge any knob and the whole curve moves, because every point on it depends on every term.</p>
+        <p>The end of the chain traces $\sum_{k=-4}^{4} X[k]\,e^{i\omega_0 k t}$, already a rough version of the shape. Turn any knob and the whole curve moves.</p>
       </div>
     </div>
   </section>
@@ -386,16 +385,16 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
     <div class="steps">
       <div class="stp">
         <h2>Sharp corners need fast circles</h2>
-        <p>Keep only the terms with $|k| \le K$ and let $K$ grow. The slow circles lay down the overall shape first, and each faster one adds finer detail on top.</p>
+        <p>Keep only $|k| \le K$ and let $K$ grow. Slow circles set the overall shape; faster ones add detail.</p>
       </div>
       <div class="stp">
-        <p>Sharp corners are the last to appear. A sudden turn is high-frequency content, so only fast circles can make it, and with few terms the corner comes out rounded.</p>
+        <p>Sharp corners appear last. A sudden turn is high-frequency content, so with few terms it comes out rounded.</p>
       </div>
       <div class="stp">
-        <p>In the spectrum, those fast circles are the long tail of small terms at large $|k|$. Cutting the tail costs exactly the corners.</p>
+        <p>In the spectrum, the corners live in the long tail of small terms at large $|k|$.</p>
       </div>
       <div class="stp">
-        <p>With all $N$ terms the tip passes through every sample exactly. Taking $k$ from $-N/2$ to $N/2-1$ keeps each circle as slow as it can be, so the motion between samples stays smooth. Try a star or a word in the <a href="#demo">demo</a> to see the corners fight back.</p>
+        <p>With all $N$ terms the tip hits every sample exactly. Try a star or a word in the <a href="#demo">demo</a>.</p>
       </div>
     </div>
   </section>
