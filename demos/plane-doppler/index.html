@@ -354,13 +354,14 @@ table.fit td.fitv { color: var(--accent2); font-weight: 600; }
     <div class="steps">
       <div class="stp">
         <h2>Flyovers live in a small subspace</h2>
-        <p>Simulate hundreds of flyovers with random speeds and distances, and line them up at closest approach.</p>
+        <p>Simulate hundreds of flyovers with random speeds and distances, and line them up at closest approach. How many numbers does it really take to describe one?</p>
       </div>
       <div class="stp">
-        <p>PCA finds that three directions explain nearly all of the variation between them.</p>
+        <p>PCA says about three: three directions explain nearly all of the variation between them.</p>
       </div>
       <div class="stp">
-        <p>So a flyover is about three numbers plus noise, and a four-parameter fit stays well posed even when the line is faint. Add components and the curve rebuilds.</p>
+        <p>That gives a second way to fit a measured curve: project it onto the top few components. It is ordinary linear least squares, solved in one step with no iterations. Add components and the curve rebuilds.</p>
+        <p>We still fit the four physical numbers, because the map search needs an actual speed, distance and time, not component weights. The low-rank picture is why that fit is safe: a flyover only has about three degrees of freedom, so four numbers pin it down even when the line is faint.</p>
       </div>
     </div>
   </section>
