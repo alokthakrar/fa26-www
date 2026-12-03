@@ -7,6 +7,8 @@
 <title>Where Was This Recorded? · EE66 Demos</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <style>
@@ -119,7 +121,27 @@ table.fit td.fitv { color: var(--accent2); font-weight: 600; }
 }
 .outro p { margin: 0 0 12px; }
 
+/* ---------- challenge, real figures, answer ---------- */
+.challenge, .realfig, .vidblock {
+  max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: minmax(260px, 390px) minmax(0, 1fr); gap: 24px 56px; align-items: center;
+  padding-block: 28px 44px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.challenge { border-top: 1px solid var(--line); }
+.challenge h2, .realfig h2, .vidblock h2 { font-family: var(--serif); font-weight: 600; font-size: 31px; line-height: 1.12; margin: 0 0 14px; text-wrap: balance; }
+.challenge p, .realfig p, .vidblock p { font-family: var(--serif); font-size: 19px; line-height: 1.6; margin: 0 0 12px; }
+.challenge .small, .realfig .small, .vidblock .small { font-family: var(--sans); font-size: 13px; color: var(--muted); }
+.video { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; background: #000; border-radius: 4px; overflow: hidden; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.realfig { border-top: 1px solid var(--line); align-items: start; }
+.realfig figure { margin: 0 0 18px; }
+.realfig img { width: 100%; height: auto; display: block; border-radius: 4px; border: 1px solid var(--line); }
+.realfig figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+#answerMap { flex: 1; min-height: 0; width: 100%; border-radius: 4px; border: 1px solid var(--line); background: var(--chip); }
+.leaflet-container { font: 12px var(--sans); }
+.vidblock { border-top: 1px solid var(--line); }
+
 @media (max-width: 900px) {
+  .challenge, .realfig, .vidblock { grid-template-columns: minmax(0, 1fr); }
   #tool { grid-template-columns: 1fr; height: auto; min-height: 0; }
   .stage-wrap { height: 62vh; }
   .panel { border-left: 0; border-top: 1px solid var(--line); }
@@ -136,10 +158,20 @@ table.fit td.fitv { color: var(--accent2); font-weight: 600; }
   <div>
     <a class="back" href="../" style="display:inline-block;margin-bottom:14px;color:var(--muted);text-decoration:none;font-size:14px">← EE66 demos</a>
     <h1>Where Was This Recorded?</h1>
-    <p>A plane passing overhead leaves a falling tone in any recording. Its shape gives away the plane's speed and how close it passed, which is enough to start narrowing down where the microphone was. Everything on this page is simulated.</p>
+    <p>A plane passing overhead leaves a falling tone in any recording. Its shape gives away the plane's speed and how close it passed, which is enough to start narrowing down where the microphone was.</p>
   </div>
   <a class="jump" href="#how">How it works ↓</a>
 </header>
+
+<section class="challenge" aria-label="The challenge">
+  <div>
+    <h2>Can you find where this was filmed?</h2>
+    <p>One minute from a security camera. All anyone was told: it was filmed on September 8, somewhere in the continental United States. The picture is a tree line.</p>
+    <p>Before scrolling on, how would you find the place?</p>
+    <p class="small">From Colsto's geolocation challenge. The answer is at the bottom of this page.</p>
+  </div>
+  <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/4CxVxuMVkMc" title="The challenge clip: one minute from a security camera" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+</section>
 
 <section id="tool">
   <div class="stage-wrap"><canvas id="stage" aria-label="Top view of the flyover and the spectrogram of what the microphone hears"></canvas></div>
@@ -298,8 +330,8 @@ table.fit td.fitv { color: var(--accent2); font-weight: 600; }
         <p>First trace the bright line, column by column, with a path that is not allowed to jump.</p>
       </div>
       <div class="stp">
-        <p>Then fit the four numbers. Each Gauss–Newton step linearizes the curve around the current guess and solves the normal equations</p>
-        $$J^{\top}J\,\Delta\mathbf{p} = J^{\top}\mathbf{r}.$$
+        <p>Then fit the four numbers. If the curve depended linearly on them, least squares would solve this in one step. It doesn't, since $v$ and $d$ sit inside a square root, so we refine instead: start from a guess, nudge each number in the direction that shrinks the error, and repeat.</p>
+        <p>Each nudge is a small least-squares problem. Iterative optimization like this is what courses like EE 127 study.</p>
       </div>
       <div class="stp">
         <p>The error over speed and distance is a tilted valley: a faster, farther plane sounds a lot like a slower, closer one. That is why the fit uses the whole curve, not just its two ends.</p>
@@ -348,14 +380,64 @@ table.fit td.fitv { color: var(--accent2); font-weight: 600; }
         <p>One flyover leaves two equally good spots, mirror images across the track.</p>
       </div>
       <div class="stp">
-        <p>A second flyover on a different track breaks the tie. Click the map to move the recorder and watch the search follow.</p>
+        <p>A second flyover on a different track breaks the tie. The grid search finds the best cell, and least squares, the same refinement as for the curve, polishes it to a point. Click the map to move the recorder and watch the search follow.</p>
       </div>
     </div>
   </section>
 
+  <section class="realfig" aria-label="The real thing">
+    <div>
+      <h2>The real thing</h2>
+      <p>The same code on a real phone recording made near Livermore, California. The plane's harmonics are all there, and the fit lands within 0.11 Hz: about 92 m/s, passing about 2.25 km away.</p>
+      <p>Matched against that day's real flight tracks, the search ranked a spot 476 m from the reference point.</p>
+      <p class="small">Recording: Praveen Pathak, CC BY 4.0. Imagery: USGS / USDA NAIP.</p>
+    </div>
+    <div>
+      <figure><img src="assets/livermore-recording.jpg" alt="Spectrogram of a real phone recording showing many falling harmonics, and the fitted Doppler curve on the fundamental" loading="lazy"><figcaption>A real recording: one plane's harmonics, and the fitted curve (v ≈ 92 m/s, closest ≈ 2251 m, error 0.11 Hz).</figcaption></figure>
+      <figure><img src="assets/livermore-search.jpg" alt="The recorded flyover with its fitted model, and the search score over a satellite map with the aircraft track" loading="lazy"><figcaption>The real search, up close: the highest score sits 476 m from the reference.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="scrolly" data-sec="answer">
+    <div class="fig">
+      <div id="answerMap" role="img" aria-label="Map zooming from the continental United States to Oyster Bay, New York"></div>
+      <div class="figbar"><span class="figcap" id="capAnswer">Somewhere in the continental US</span></div>
+    </div>
+    <div class="steps">
+      <div class="stp">
+        <h2>The answer</h2>
+        <p>Colsto started where you did: a date, and somewhere in the continental US. The clues were two faint plane curves in the clip's audio, 920 seconds apart. Thousands of flights crossed the country that afternoon.</p>
+      </div>
+      <div class="stp">
+        <p>The curves come from propellers, not jet engines, so the jets go first.</p>
+      </div>
+      <div class="stp">
+        <p>Each curve's fit gives a speed: roughly 130 to 154 m/s for the first plane and 88 to 110 m/s for the second. Only a fraction of the propeller flights move like that.</p>
+      </div>
+      <div class="stp">
+        <p>The recorder has to sit where one of those planes passes at the first curve's distance and another passes at the second's, 920 seconds later. Only a handful of places in the country qualify.</p>
+      </div>
+      <div class="stp">
+        <p>Scoring each of those against the full curves, least squares again, leaves one: the north shore of Long Island.</p>
+      </div>
+      <div class="stp">
+        <p>The clip was filmed in Oyster Bay, New York. Colsto published the town, and Street View then showed the same tree line and the camera on its pole.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="vidblock" aria-label="Colsto's search">
+    <div>
+      <h2>His heatmap</h2>
+      <p>Colsto's own search over every candidate spot, scored by how well each one's predicted curves match the recording.</p>
+      <p class="small">From "I discovered a sound that leaks your exact location" by Colsto. The scoring and refinement steps start around 18:14 and 20:12.</p>
+    </div>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/UytYrhYLOKI?start=1094" title="Colsto: I discovered a sound that leaks your exact location" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  </section>
+
   <div class="outro">
     <p>The first three steps need nothing but the audio, and the last only adds public flight data and a timestamp. That makes this worth a minute of discussion: who could misuse a tool that locates recordings, and what defenses exist?</p>
-    <p style="font-size:15px">Method after <a href="https://github.com/1337isnot1337/DOPPLERGEIST" target="_blank" rel="noopener">Dopplergeist</a>, an open implementation of aircraft Doppler geolocation. All audio, flights and maps here are synthetic.</p>
+    <p style="font-size:15px">The tool and the interactive figures use simulated flyovers, flights and maps. The challenge and its answer are from <a href="https://www.youtube.com/watch?v=UytYrhYLOKI" target="_blank" rel="noopener">Colsto's video</a>; the Livermore figures are from a real recording. Method after <a href="https://github.com/1337isnot1337/DOPPLERGEIST" target="_blank" rel="noopener">Dopplergeist</a>.</p>
   </div>
 </article>
 
@@ -1304,7 +1386,7 @@ function fit_conv(ctx, rect, it) {
   const H = FIT_S.hist, nh = H.length;
   const sp = H.map(e => e.p.v), dd = H.map(e => e.p.d / 10);
   let lo = Math.min(...sp, ...dd), hi = Math.max(...sp, ...dd); const pad = 0.08 * (hi - lo || 1); lo -= pad; hi += pad;
-  const m = fit_axes(ctx, rect, 0, Math.max(1, nh - 1), lo, hi, fit_ticks(0, Math.max(1, nh - 1), 5), fit_ticks(lo, hi, 4), 'iteration', 'Gauss–Newton steps');
+  const m = fit_axes(ctx, rect, 0, Math.max(1, nh - 1), lo, hi, fit_ticks(0, Math.max(1, nh - 1), 5), fit_ticks(lo, hi, 4), 'iteration', 'refinement steps');
   [[sp, C.accent, 'speed (m/s)'], [dd, C.accent2, 'distance / 10 (m)']].forEach(([s, col, name], k) => {
     ctx.setLineDash([3, 4]); ctx.strokeStyle = col; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(rect.x, m.Y(s[nh - 1])); ctx.lineTo(rect.x + rect.w, m.Y(s[nh - 1])); ctx.stroke();
@@ -1571,6 +1653,41 @@ function locRefine(fn, p, span, steps) {   // brute-force refine on a fine grid 
   }
   return best;
 }
+// Least squares for the final fit: Gauss-Newton on the recorder position p = (x, y), with each flyover's
+// engine pitch solved in closed form at every step. Residuals are r_i(p) = f_i - f0*(p) g_i(p).
+function locResid(F, M, p) {
+  const { d, tc } = locGeom(F, p), n = M.t.length, g = new Float64Array(n);
+  let sfg = 0, sgg = 0;
+  for (let i = 0; i < n; i++) { g[i] = CS / (CS + vrad(M.t[i], F.v, d, tc)); sfg += M.f[i] * g[i]; sgg += g[i] * g[i]; }
+  const f0 = sfg / sgg, r = new Float64Array(n);
+  for (let i = 0; i < n; i++) r[i] = M.f[i] - f0 * g[i];
+  return r;
+}
+function locLS(p0, sets, iters = 15) {
+  const res = q => { const parts = sets.map(([F, M]) => locResid(F, M, q)), out = []; parts.forEach(a => out.push(...a)); return out; };
+  const sq = r => r.reduce((a, b) => a + b * b, 0);
+  let p = p0.slice(), r = res(p), cost = sq(r), lam = 1e-3;
+  const path = [p.slice()], h = 1e-3;
+  for (let it = 0; it < iters; it++) {
+    const rx = res([p[0] + h, p[1]]), ry = res([p[0], p[1] + h]);
+    let a = 0, b = 0, c = 0, gx = 0, gy = 0;
+    for (let i = 0; i < r.length; i++) {
+      const jx = (rx[i] - r[i]) / h, jy = (ry[i] - r[i]) / h;
+      a += jx * jx; b += jx * jy; c += jy * jy; gx += jx * r[i]; gy += jy * r[i];
+    }
+    let moved = false;
+    for (let tries = 0; tries < 8 && !moved; tries++) {
+      const A = a * (1 + lam), Cc = c * (1 + lam), det = A * Cc - b * b;
+      if (Math.abs(det) < 1e-18) { lam *= 10; continue; }
+      const dx = -(Cc * gx - b * gy) / det, dy = -(A * gy - b * gx) / det;   // solves (J^T J) dp = -J^T r
+      const q = [p[0] + dx, p[1] + dy], rq = res(q), cq = sq(rq);
+      if (cq < cost) { p = q; r = rq; cost = cq; lam = Math.max(1e-7, lam / 3); moved = true; path.push(p.slice()); if (Math.hypot(dx, dy) < 1e-4) it = iters; }
+      else lam *= 4;
+    }
+    if (!moved) break;
+  }
+  return { p, path };
+}
 function locCompute() {
   const key = LOC.R.join(',');
   if (LOC.key === key && LOC.data) return LOC.data;
@@ -1590,9 +1707,11 @@ function locCompute() {
   const m1 = locRefine(f1, s1, 0.16, 16), m2 = locRefine(f1, s2, 0.16, 16);
   // both flyovers: one minimum
   const fc = p => locScore(F1, M1, p) + locScore(F2, M2, p);
-  const est = locRefine(fc, locPt(locArgmin(JC)), 0.16, 20);
+  // the grid search picks the best cell; least squares then refines it
+  const cell = locPt(locArgmin(JC)), ls = locLS(cell, [[F1, M1], [F2, M2]]), est = ls.p;
   LOC.key = key; LOC.imgKey = '';
-  LOC.data = { M1, M2, J1, JC, m1, m2, est, err: Math.hypot(est[0] - LOC.R[0], est[1] - LOC.R[1]), j1: f1(m1), j2: f1(m2) };
+  LOC.data = { M1, M2, J1, JC, m1, m2, est, cell, path: ls.path, err: Math.hypot(est[0] - LOC.R[0], est[1] - LOC.R[1]),
+    cellErr: Math.hypot(cell[0] - LOC.R[0], cell[1] - LOC.R[1]), j1: f1(m1), j2: f1(m2), fcEst: fc(est) };
   return LOC.data;
 }
 function locRGB(col) {
@@ -1707,8 +1826,17 @@ FIG.locate = {
     }
     if (idx >= 3) {
       const e = ease(clamp01(sp * 2.5));
-      ctx.globalAlpha = e; locStar(ctx, X(D.est[0]), Y(D.est[1]), 11, C.accent2);
-      label(ctx, 'best estimate', X(D.est[0]) + 14, Y(D.est[1]) - 10, C.accent2, 'left', 13, '600');
+      // the grid's best cell, then the least-squares steps from it
+      const cw = 2 * LOC_HALF / LOC_N * (S / (2 * LOC_HALF));
+      ctx.globalAlpha = e; ctx.strokeStyle = C.fg; ctx.lineWidth = 1.5;
+      ctx.strokeRect(X(D.cell[0]) - cw / 2, Y(D.cell[1]) - cw / 2, cw, cw);
+      const shown = Math.max(1, Math.round(D.path.length * clamp01((sp - 0.2) * 2.5)));
+      ctx.beginPath(); D.path.slice(0, shown).forEach((q, i) => (i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1])))); ctx.stroke();
+      D.path.slice(0, shown).forEach(q => dot(ctx, X(q[0]), Y(q[1]), 2.2, C.fg));
+      if (shown >= D.path.length) {
+        locStar(ctx, X(D.est[0]), Y(D.est[1]), 11, C.accent2);
+        label(ctx, 'least-squares estimate', X(D.est[0]) + 14, Y(D.est[1]) - 10, C.accent2, 'left', 13, '600');
+      } else label(ctx, 'best grid cell', X(D.cell[0]) + cw, Y(D.cell[1]) - cw, C.fg, 'left', 12, '600');
       ctx.globalAlpha = 1;
     }
     if (showTruth) {
@@ -1737,8 +1865,129 @@ FIG.locate = {
       const sep = Math.hypot(D.m1[0] - D.m2[0], D.m1[1] - D.m2[1]);
       cap = sep > 0.3 ? `One flyover: two spots ${fmt(sep, 1)} km apart, mirrored across the track` : 'One flyover: the recorder is almost under the track, so the two mirror spots merge';
     }
-    else cap = `Two flyovers: estimate ${Math.round(D.err * 1000)} m from the true recorder`;
+    else cap = `Two flyovers: least squares lands ${Math.round(D.err * 1000)} m from the true recorder, ${D.path.length - 1} steps from the best grid cell`;
     if (cap !== LOC.cap) { LOC.cap = cap; $('#capLoc').textContent = cap; }
+  },
+};
+
+/* ---- 90_answer.js ---- */
+// The answer: a real map of the continental US, an illustrative set of flights, and the filters from Colsto's
+// method narrowing them down, then a zoom to the town he published. Town level only: he did not publish the
+// camera's coordinates, so there is no pin on a specific property. The flights are simulated for illustration.
+const OB = [40.8715, -73.532];   // Oyster Bay, NY (town)
+const ANS = { map: null, layer: null, stage: -1, want: 0, data: null };
+const ANS_VIEWS = [
+  { center: [39.3, -97.5], zoom: 4 }, { center: [39.3, -97.5], zoom: 4 }, { center: [39.3, -97.5], zoom: 4 }, { center: [39.3, -97.5], zoom: 4 },
+  { center: [40.86, -73.4], zoom: 9 }, { center: OB, zoom: 13 },
+];
+// coarse outline of the continental US (lat, lon), only used to place flight endpoints over land
+const CONUS = [[48.9, -124.7], [46.2, -124.0], [42.0, -124.4], [38.0, -123.0], [34.4, -120.5], [32.6, -117.1], [31.3, -111.0], [31.4, -106.5],
+  [29.0, -103.3], [26.0, -97.3], [29.4, -94.7], [29.6, -89.6], [30.4, -86.5], [29.9, -83.9], [26.2, -81.8], [25.3, -80.4], [27.5, -80.3],
+  [31.0, -81.4], [34.6, -77.0], [36.9, -76.0], [39.3, -74.3], [40.6, -73.6], [41.3, -71.0], [42.6, -70.7], [44.8, -66.9], [47.4, -68.3],
+  [45.0, -71.5], [45.0, -74.9], [43.6, -76.3], [42.9, -78.9], [41.7, -82.6], [43.0, -82.4], [45.8, -84.6], [46.5, -84.4], [47.0, -88.0],
+  [46.8, -92.1], [49.0, -95.2], [49.0, -123.0]];
+function ansInside(lat, lon) {
+  let inside = false;
+  for (let i = 0, j = CONUS.length - 1; i < CONUS.length; j = i++) {
+    const [yi, xi] = CONUS[i], [yj, xj] = CONUS[j];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+// local flat-earth km coordinates around a reference latitude, good enough for an illustration
+const KX = 111.32 * Math.cos(39 * Math.PI / 180), KY = 110.57;
+const toXY = ([lat, lon]) => [lon * KX, lat * KY];
+function ansBuild() {
+  if (ANS.data) return ANS.data;
+  const rnd = mulberry32(4242), flights = [];
+  const randPt = () => { for (;;) { const lat = 25 + rnd() * 24, lon = -125 + rnd() * 58; if (ansInside(lat, lon)) return [lat, lon]; } };
+  const N = 1800;
+  for (let i = 0; i < N; i++) {
+    let a, b; do { a = randPt(); b = randPt(); } while (Math.hypot(...toXY(a).map((v, k) => v - toXY(b)[k])) < 300);
+    const jet = rnd() < 0.78;
+    const v = jet ? 200 + rnd() * 60 : 50 + rnd() * 110;
+    flights.push({ a, b, jet, v, t0: (rnd() - 0.5) * 4 * 3600 });
+  }
+  // the two real ones (illustrative tracks): pass Oyster Bay about 6 km and 2.5 km away, 920 s apart
+  const ob = toXY(OB);
+  const mk = (hdgDeg, offKm, v, tAtOB) => {
+    const h = hdgDeg * Math.PI / 180, u = [Math.cos(h), Math.sin(h)], n = [-u[1], u[0]];
+    const foot = [ob[0] + n[0] * offKm, ob[1] + n[1] * offKm], A = [foot[0] - u[0] * 250, foot[1] - u[1] * 250], B = [foot[0] + u[0] * 250, foot[1] + u[1] * 250];
+    const ll = p => [p[1] / KY, p[0] / KX];
+    return { a: ll(A), b: ll(B), jet: false, v, t0: tAtOB - 250000 / v, real: true };
+  };
+  flights.push(mk(200, 6, 142, 0), mk(110, -2.5, 100, 920));
+  const props = flights.filter(f => !f.jet);
+  const e1 = props.filter(f => f.v >= 130 && f.v <= 154), e2 = props.filter(f => f.v >= 88 && f.v <= 110);
+  // candidate spots: where an event-1 flight and an event-2 flight cross, with the second passing 920 +- 90 s later
+  const cands = [];
+  const seg = f => [toXY(f.a), toXY(f.b)];
+  for (const f of e1) for (const g of e2) {
+    if (f.real && g.real) { cands.push({ ll: OB, real: true }); continue; }
+    const [p, p2] = seg(f), [q, q2] = seg(g), r = [p2[0] - p[0], p2[1] - p[1]], s = [q2[0] - q[0], q2[1] - q[1]];
+    const den = r[0] * s[1] - r[1] * s[0]; if (Math.abs(den) < 1e-9) continue;
+    const t = ((q[0] - p[0]) * s[1] - (q[1] - p[1]) * s[0]) / den, u = ((q[0] - p[0]) * r[1] - (q[1] - p[1]) * r[0]) / den;
+    if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+    const tf = f.t0 + t * Math.hypot(...r) * 1000 / f.v, tg = g.t0 + u * Math.hypot(...s) * 1000 / g.v;
+    if (Math.abs(tg - tf - 920) < 90) { const x = [p[0] + t * r[0], p[1] + t * r[1]]; cands.push({ ll: [x[1] / KY, x[0] / KX], real: false }); }
+  }
+  ANS.data = { flights, props, e1, e2, cands };
+  return ANS.data;
+}
+function ansDraw(stage) {
+  const m = ANS.map, D = ansBuild();
+  if (ANS.layer) m.removeLayer(ANS.layer);
+  const L_ = L.layerGroup(), ln = (f, color, w, op) => L.polyline([f.a, f.b], { color, weight: w, opacity: op, interactive: false });
+  const jetCol = C.dark ? '#8a8f99' : '#5d6470';
+  if (stage === 0) D.flights.forEach(f => ln(f, f.jet ? jetCol : C.accent, 0.7, 0.28).addTo(L_));
+  if (stage === 1) D.props.forEach(f => ln(f, C.accent, 0.9, 0.45).addTo(L_));
+  if (stage === 2 || stage === 3) {
+    if (stage === 2) D.props.forEach(f => ln(f, jetCol, 0.6, 0.12).addTo(L_));
+    D.e1.forEach(f => ln(f, C.accent2, 1.4, stage === 2 ? 0.8 : 0.35).addTo(L_));
+    D.e2.forEach(f => ln(f, C.accent3, 1.4, stage === 2 ? 0.8 : 0.35).addTo(L_));
+  }
+  if (stage === 3) D.cands.forEach(c => L.circleMarker(c.ll, { radius: 7, color: C.fg, weight: 2, fillColor: '#ffd166', fillOpacity: 0.95, interactive: false }).addTo(L_));
+  if (stage >= 4) {
+    if (stage === 4) D.flights.filter(f => f.real).forEach((f, i) => ln(f, i ? C.accent3 : C.accent2, 3, 0.9).addTo(L_));
+    if (stage === 4) L.circleMarker(OB, { radius: 9, color: C.fg, weight: 2, fillColor: '#ffd166', fillOpacity: 0.95, interactive: false }).addTo(L_);
+    if (stage === 5) L.circle(OB, { radius: 1500, color: C.accent2, weight: 2, fillOpacity: 0.08, interactive: false }).addTo(L_)
+      .bindTooltip('Oyster Bay, NY', { permanent: true, direction: 'top', offset: [0, -8] });
+  }
+  L_.addTo(m); ANS.layer = L_;
+  const caps = [
+    `${D.flights.length.toLocaleString()} flights across the country that afternoon (illustration)`,
+    `jets removed: ${D.props.length} propeller flights left`,
+    `${D.e1.length} at the first plane's speed (orange) and ${D.e2.length} at the second's (green)`,
+    `${D.cands.length} places where two of them pass 920 s apart`,
+    'scoring the curves picks the north shore of Long Island (tracks illustrative)',
+    'Oyster Bay, New York',
+  ];
+  $('#capAnswer').textContent = caps[stage];
+}
+function ansEnsureMap() {
+  if (ANS.map || !window.L) return ANS.map;
+  const el = $('#answerMap'); if (!el) return null;
+  ANS.map = L.map(el, { zoomControl: true, scrollWheelZoom: false, preferCanvas: true }).setView(ANS_VIEWS[0].center, ANS_VIEWS[0].zoom);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 16, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · flights illustrative',
+  }).addTo(ANS.map);
+  return ANS.map;
+}
+FIG.answer = {
+  init() {
+    const sec = document.querySelector('.scrolly[data-sec="answer"]');
+    const start = () => { const m = ansEnsureMap(); if (m) { m.invalidateSize(); ANS.stage = -1; FIG.answer.onStep(ANS.want); } return !!m; };
+    if (!sec || !('IntersectionObserver' in window)) { start(); return; }
+    new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting) && start()) ob.disconnect(); }, { rootMargin: '600px 0px' }).observe(sec);
+  },
+  onStep(idx) {
+    ANS.want = idx;
+    const m = ANS.map; if (!m || idx === ANS.stage) return;
+    ANS.stage = idx;
+    const v = ANS_VIEWS[Math.min(idx, ANS_VIEWS.length - 1)], cur = m.getZoom();
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (cur !== v.zoom || m.getCenter().distanceTo(L.latLng(v.center)) > 5000) (reduce ? m.setView(v.center, v.zoom) : m.flyTo(v.center, v.zoom, { duration: 2.2 }));
+    ansDraw(Math.min(idx, 5));
   },
 };
 
@@ -1775,7 +2024,7 @@ function init() {
     updateScroll();
     if (inView($('#tool'))) drawTool(dt);
     for (const sec of SECS) {
-      if (!sec.visible || !FIG[sec.name]) continue;
+      if (!sec.visible || !FIG[sec.name] || !sec.cv || !FIG[sec.name].draw) continue;
       const { ctx, w, h } = fitCanvas(sec.cv);
       FIG[sec.name].draw(ctx, w, h, sec, dt);
     }
